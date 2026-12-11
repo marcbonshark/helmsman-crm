@@ -901,9 +901,8 @@ $('#authForm').addEventListener('submit', async e => {
 $('#googleSignIn').addEventListener('click', async () => {
   const btn = $('#googleSignIn'), errEl = $('#authError');
   errEl.classList.add('hidden'); errEl.style.color = ''; btn.disabled = true;
-  // Come back to this exact page (works on Netlify, deploy previews and localhost).
-  const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  // Return to this site, not the Supabase project's Site URL (which points at another app).
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
   if (error) { btn.disabled = false; errEl.textContent = error.message; errEl.classList.remove('hidden'); }
 });
 // If Google sign-in fails, Supabase sends the user back with the reason in the URL.
