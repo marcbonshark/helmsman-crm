@@ -351,8 +351,10 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
       const { spring, fall } = seasonYears(today);
       let body = "", subject = "";
       if (args.purpose === "tuneup_due") {
-        const due = C.enriched().filter((e) => e.u.boat_id === b.id && e.u.unit_type === "AC").sort((a, z) => a.diff - z.diff)[0]
-          || C.enriched().filter((e) => e.u.boat_id === b.id).sort((a, z) => a.diff - z.diff)[0];
+        // Most overdue unit on the boat that isn't already booked (else the most overdue unit).
+        const ens = C.enriched().filter((e) => e.u.boat_id === b.id);
+        const open = ens.filter((e) => !e.scheduled);
+        const due = (open.length ? open : ens).sort((a, z) => a.diff - z.diff)[0];
         if (!due) return { result: { error: `${b.name} has no units on file.` } };
         const what = due.u.unit_type === "AC" ? "annual A/C tune-up" : "annual service";
         const when = due.diff < 0 ? `is overdue for its ${what}` : `is due for its ${what} on ${fmtDate(due.nextDue)}`;
@@ -501,13 +503,26 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
 let liveModel: string | null = null; // remembered per warm instance after the first successful call
 
 class GeminiError extends Error { constructor(public status: number, public body: string) { super(`Gemini ${status}: ${body.slice(0, 300)}`); } }
-async function callGemini(model: string, key: string, payload: unknown) {
-  const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
-    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload),
-  });
-  const text = await res.text();
-  if (!res.ok) throw new GeminiError(res.status, text);
-  return JSON.parse(text);
+// Low thinking keeps answers fast (Gemini 3 thinks at "high" by default). If a model rejects the setting, retry without it.
+let thinkingOk = true;
+async function callGemini(model: string, key: string, payload: Row) {
+  const send = async (body: Row) => {
+    const t0 = Date.now();
+    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(model === PRIMARY_MODEL ? 30_000 : 45_000),
+    }).catch((e) => { console.warn(`gemini ${model} failed after ${Date.now() - t0}ms: ${e.name}`); throw e; });
+    const text = await res.text();
+    let meta = "";
+    try { const d = JSON.parse(text); const u = d.usageMetadata || {}; meta = ` in=${u.promptTokenCount} think=${u.thoughtsTokenCount ?? 0} out=${u.candidatesTokenCount} finish=${d.candidates?.[0]?.finishReason}`; } catch { /* error body */ }
+    console.log(`gemini ${model} ${res.status} ${Date.now() - t0}ms${meta}`);
+    return { res, text };
+  };
+  const gen = { maxOutputTokens: 2048, ...(thinkingOk ? { thinkingConfig: { thinkingLevel: "low" } } : {}) };
+  let r = await send({ ...payload, generationConfig: gen });
+  if (thinkingOk && r.res.status === 400 && /thinking/i.test(r.text)) { thinkingOk = false; r = await send({ ...payload, generationConfig: { maxOutputTokens: 2048 } }); }
+  if (!r.res.ok) throw new GeminiError(r.res.status, r.text);
+  return JSON.parse(r.text);
 }
 // Billing / permission / model-not-available errors → try the fallback model. A 429 that says the free-tier
 // limit is 0 means the model isn't on the free tier at all, so that falls back too.
@@ -516,7 +531,11 @@ const shouldFallback = (e: GeminiError) =>
   (e.status === 400 && /billing|permission|not found|not supported|unsupported|FAILED_PRECONDITION|free tier/i.test(e.body)) ||
   (e.status === 429 && /limit:\s*0\b|billing|free tier.*not/i.test(e.body));
 
-async function generate(key: string, payload: unknown): Promise<{ data: any; model: string }> {
+// Overloaded (503/500) or too slow: retry this one request on the fallback model, without switching the default.
+const isOverload = (e: unknown) => (e instanceof GeminiError && (e.status === 503 || e.status === 500)) || (e as Error)?.name === "TimeoutError";
+
+async function generate(key: string, payload: Row, force?: string): Promise<{ data: any; model: string }> {
+  if (force) return { data: await callGemini(force, key, payload), model: force };
   const order = liveModel ? [liveModel, ...(liveModel === PRIMARY_MODEL ? [FALLBACK_MODEL] : [])] : [PRIMARY_MODEL, FALLBACK_MODEL];
   let last: unknown;
   for (const m of order) {
@@ -597,12 +616,20 @@ Deno.serve(async (req) => {
     const actions: Row[] = [];
     const payload: Row = {
       systemInstruction: { parts: [{ text: systemPrompt(today) }] },
-      contents,
+      contents: [...contents],
       tools: [{ functionDeclarations: TOOL_DECLS }],
     };
-    let model = "";
+    let model = "", force: string | undefined;
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-      const { data, model: m } = await generate(key, payload);
+      let gen;
+      try { gen = await generate(key, payload, force); }
+      catch (e) {
+        if (force || !isOverload(e)) throw e;
+        // Start this question over on the fallback model (thought signatures don't carry across models).
+        console.warn(`primary overloaded (${(e as Error).name === "TimeoutError" ? "timeout" : (e as GeminiError).status}); answering with ${FALLBACK_MODEL}`);
+        force = FALLBACK_MODEL; payload.contents = [...contents]; actions.length = 0; round = -1; continue;
+      }
+      const { data, model: m } = gen;
       model = m;
       const cand = data.candidates?.[0];
       const parts: Row[] = cand?.content?.parts || [];
@@ -629,6 +656,7 @@ Deno.serve(async (req) => {
       if (e.status === 429 || e.status === 503) return json({ error: BUSY }, 429);
       return json({ error: "The assistant couldn't reach Google Gemini right now. Try again shortly." }, 502);
     }
+    if ((e as Error).name === "TimeoutError") return json({ error: BUSY }, 504);
     console.error("assistant error", (e as Error).message);
     return json({ error: "Something went wrong in the assistant. The rest of Helmsman still works." }, 500);
   }
