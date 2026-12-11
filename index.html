@@ -114,6 +114,7 @@
   .unit { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fbfdff; }
   .unit-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .unit-title { font-weight: 600; }
+  .unit-status { text-align: right; margin-right: 4px; } .unit-status .small { margin-top: 3px; }
   .history { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
   .history-item { display: grid; grid-template-columns: 100px 190px 1fr 170px; gap: 10px; padding: 6px 0; font-size: 13px; align-items: center; }
   .history-item .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
@@ -327,9 +328,9 @@ function scheduleWarnings(date, time, dur) {
 
 function dueStatus(nextDue) {
   const diff = daysBetween(todayISO(), nextDue);
-  if (diff < 0) return { cls: 'red', label: `Overdue ${-diff}d`, diff };
-  if (diff <= 30) return { cls: 'amber', label: `Due in ${diff}d`, diff };
-  return { cls: 'green', label: `Due ${fmtDate(nextDue)}`, diff };
+  if (diff < 0) return { cls: 'red', label: `Tune-up overdue ${-diff}d`, diff };
+  if (diff <= 30) return { cls: 'amber', label: `Tune-up due in ${diff}d`, diff };
+  return { cls: 'green', label: `Tune-up due ${fmtDate(nextDue)}`, diff };
 }
 
 // ---------- data ----------
@@ -471,7 +472,7 @@ function renderReminders(units) {
   const springOpen = season.filter(s => !s.springRec), fallOpen = season.filter(s => !s.fallRec);
   const tabBtn = (key, label) => `<button class="tab ${state.reminderTab===key?'active':''}" onclick="setReminderTab('${key}')">${label}</button>`;
   const head = `
-  <div class="page-head"><div><h1>Maintenance reminders</h1><div class="sub">A unit comes due 12 months (or its set interval) after its last tune-up, installation, or spring commissioning.</div></div></div>
+  <div class="page-head"><div><h1>Maintenance reminders</h1><div class="sub">A unit comes due 12 months (or its set interval) after its last tune-up, installation, or spring commissioning. Fall winterizations and repairs don't reset the tune-up clock.</div></div></div>
   <div class="tabs">
     ${tabBtn('overdue', `Overdue (${tabs.overdue.length})`)}${tabBtn('soon', `Next 30 days (${tabs.soon.length})`)}${tabBtn('quarter', `31–90 days (${tabs.quarter.length})`)}${tabBtn('season', `🌊 Season (${springOpen.length + fallOpen.length})`)}
   </div>`;
@@ -604,7 +605,8 @@ function renderBoat(b, units) {
       return `<div class="unit"><div class="unit-top"><div>
         <div class="unit-title">${unitIcon(u)} ${esc(u.location || u.unit_type)} — ${esc(unitLabel(u))}</div>
         <div class="muted small">${esc(u.system_type || u.unit_type)}${u.btu ? ' · ' + u.btu.toLocaleString() + ' BTU' : ''}${u.refrigerant ? ' · ' + esc(u.refrigerant) : ''}${u.install_date ? ' · Installed ' + fmtDate(u.install_date) : ''} · Every ${u.service_interval_months} mo</div></div>
-        <div class="row-actions" style="align-items:center"><span class="pill ${u.status.cls}">${u.status.label}</span>
+        <div class="row-actions" style="align-items:center"><div class="unit-status"><span class="pill ${u.status.cls}">${u.status.label}</span>
+          <div class="muted small">${u.lastService ? 'Last tune-up: ' + fmtDate(u.lastService) : 'No tune-up on record'}</div></div>
         <button class="btn btn-ghost btn-sm" onclick="openServiceModal({ unitId: '${u.id}', mode: 'book' })">Book</button>
         <button class="btn btn-primary btn-sm" onclick="openServiceModal({ unitId: '${u.id}' })">Log service</button></div></div>
         <div class="history">${hist.length ? hist.map(r => `<div class="history-item"><span>${fmtDate(r.service_date)}</span>
