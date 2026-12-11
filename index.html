@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Helmsman | Service CRM for Marine HVAC &amp; Refrigeration</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Nautical Comfort Consultants — Service Dashboard · Powered by Helmsman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -28,13 +29,13 @@
   .auth-hero ul { padding: 0; list-style: none; margin-top: 28px; }
   .auth-hero li { margin: 10px 0; color: #e6eef8; }
   .auth-hero li::before { content: "✓"; color: #5eead4; font-weight: 700; margin-right: 10px; }
+  .auth-hero .for { margin-top: 8px; color: #8fd9d4; font-weight: 600; letter-spacing: .02em; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
   .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--teal); display: grid; place-items: center; font-size: 18px; }
   .auth-form-wrap { display: grid; place-items: center; padding: 40px; }
   .auth-card { width: 100%; max-width: 380px; }
   .auth-card h2 { margin: 0 0 6px; font-size: 24px; }
   .auth-card .sub { color: var(--muted); margin-bottom: 24px; }
-  .demo-box { margin-top: 20px; padding: 14px; background: var(--teal-light); border-radius: 10px; font-size: 13px; color: #0f5e5b; }
 
   /* Layout */
   #app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
@@ -44,8 +45,12 @@
   .nav-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
   .nav-btn.active { background: var(--teal); color: #fff; font-weight: 600; }
   .nav-badge { margin-left: auto; background: var(--red); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
-  .nav-footer { margin-top: auto; font-size: 12px; color: #8aa0bd; padding: 8px; }
+  .nav-footer { margin-top: auto; font-size: 12px; color: #8aa0bd; padding: 8px; word-break: break-all; }
   .nav-footer button { margin-top: 8px; background: none; border: 1px solid #36506f; color: #c9d6e8; border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+  .content { min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 36px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .topbar .biz { font-weight: 700; color: var(--navy); font-size: 16px; }
+  .topbar .powered { color: var(--muted); font-size: 13px; }
   main { padding: 28px 36px; overflow-x: hidden; }
   .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; flex-wrap: wrap; }
   .page-head h1 { margin: 0; font-size: 24px; }
@@ -62,13 +67,14 @@
   .btn-sm { padding: 6px 11px; font-size: 13px; }
   .btn-full { width: 100%; padding: 12px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 22px; }
   .kpi .label { color: var(--muted); font-size: 13px; font-weight: 500; }
-  .kpi .value { font-size: 30px; font-weight: 700; margin-top: 6px; }
+  .kpi .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
   .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .kpi.alert .value { color: var(--red); }
+  .kpi.link { cursor: pointer; } .kpi.link:hover { border-color: var(--teal); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .card h3 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .card h3 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -85,45 +91,85 @@
   .empty { text-align: center; color: var(--muted); padding: 28px; }
   .search { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; width: 280px; }
   .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
   .tab { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .num { text-align: right; white-space: nowrap; }
 
   /* Customer detail */
   .back { background: none; border: none; color: var(--teal); font-weight: 600; padding: 0; margin-bottom: 14px; }
   .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .info-grid .k { font-size: 12px; color: var(--muted); }
   .info-grid .v { font-weight: 500; margin-top: 3px; }
+  .info-grid a { color: var(--teal); text-decoration: none; }
   .boat { margin-top: 18px; }
-  .boat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .boat-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
   .boat-head h3 { margin: 0; }
+  .boat-info { background: #f8fafc; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
   .unit { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fbfdff; }
   .unit-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .unit-title { font-weight: 600; }
   .history { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
-  .history-item { display: grid; grid-template-columns: 100px 110px 1fr 80px; gap: 10px; padding: 6px 0; font-size: 13px; }
+  .history-item { display: grid; grid-template-columns: 100px 190px 1fr 170px; gap: 10px; padding: 6px 0; font-size: 13px; align-items: center; }
+  .history-item .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
 
   /* Modal */
   .modal-bg { position: fixed; inset: 0; background: rgba(11,37,69,.45); display: grid; place-items: center; z-index: 50; padding: 20px; }
-  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 24px; max-height: 90vh; overflow: auto; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 560px; padding: 24px; max-height: 92vh; overflow: auto; }
+  .modal.wide { max-width: 760px; }
   .modal h2 { margin: 0 0 18px; font-size: 19px; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
   .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .field input:disabled { background: #f1f5f9; color: var(--muted); }
   .field textarea { min-height: 70px; resize: vertical; }
   .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--teal); border-color: transparent; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .error { color: var(--red); font-size: 13px; margin: 8px 0; }
+  .warn { background: var(--amber-bg); color: var(--amber); border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin: 6px 0 10px; }
+  .price-box { border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 4px; margin-bottom: 14px; background: #fbfdff; }
+  .breakdown { width: 100%; font-size: 13px; margin: 4px 0 10px; }
+  .breakdown td { padding: 4px 0; border: none; }
+  .breakdown tr.total td { border-top: 1px solid var(--line); font-weight: 700; font-size: 15px; padding-top: 8px; }
   .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 500; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 
+  /* Invoice */
+  .invoice { color: #111; }
+  .inv-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 3px solid var(--navy); padding-bottom: 14px; margin-bottom: 16px; }
+  .inv-biz { font-size: 20px; font-weight: 700; color: var(--navy); }
+  .inv-doc { text-align: right; }
+  .inv-doc .kind { font-size: 22px; font-weight: 700; letter-spacing: .08em; color: var(--teal); }
+  .inv-parties { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; font-size: 13px; }
+  .inv-parties .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .inv-lines th:last-child, .inv-lines td:last-child { text-align: right; }
+  .inv-lines td { padding: 8px 10px; }
+  .inv-lines tr.sum td { border-bottom: none; padding: 4px 10px; }
+  .inv-lines tr.grand td { font-size: 16px; font-weight: 700; border-top: 2px solid var(--navy); }
+  .inv-foot { margin-top: 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 900px) {
     #auth { grid-template-columns: 1fr; } .auth-hero { padding: 36px; }
     #app { grid-template-columns: 1fr; } nav { flex-direction: row; flex-wrap: wrap; padding: 10px; } nav .logo { padding: 6px 10px; width: 100%; }
     .nav-btn { width: auto; } .nav-footer { display: none; }
+    .topbar { padding: 12px 18px; }
     main { padding: 18px; } .kpis { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; }
     .info-grid { grid-template-columns: 1fr 1fr; } .search { width: 100%; }
-    .history-item { grid-template-columns: 1fr 1fr; }
+    .history-item { grid-template-columns: 1fr 1fr; } .history-item .acts { justify-content: flex-start; }
+    .form-row.three { grid-template-columns: 1fr 1fr; } .inv-parties { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    body * { visibility: hidden; }
+    .invoice, .invoice * { visibility: visible; }
+    .invoice { position: absolute; left: 0; top: 0; width: 100%; }
+    .modal-bg { position: static; background: none; padding: 0; }
+    .modal { max-height: none; overflow: visible; box-shadow: none; padding: 0; }
+    .no-print { display: none !important; }
   }
 </style>
 </head>
@@ -133,12 +179,13 @@
 <section id="auth" class="hidden">
   <div class="auth-hero">
     <div class="logo"><div class="logo-mark">⚓</div> Helmsman</div>
+    <div class="for">Service dashboard for Nautical Comfort Consultants</div>
     <h1>Never miss a service call again.</h1>
-    <p>The service CRM built for marine HVAC and refrigeration techs. Every customer, every boat, every unit, and exactly when it's due.</p>
+    <p>Marine A/C and refrigeration service for the Jersey Shore. Every customer, every boat, every unit, and exactly when it's due.</p>
     <ul>
-      <li>Track customers, boats, and every AC and refrigeration unit aboard</li>
-      <li>Full service history per unit, with parts and cost</li>
-      <li>Automatic maintenance reminders so repeat work never slips</li>
+      <li>Track customers, boats, captains, and every A/C, ice maker and refrigeration unit aboard</li>
+      <li>Invoices priced automatically: service call, labor, travel, parts and NJ sales tax</li>
+      <li>Tune-up reminders plus spring commissioning and fall winterization lists</li>
     </ul>
   </div>
   <div class="auth-form-wrap">
@@ -169,7 +216,10 @@
     <button class="nav-btn" data-view="service">🔧 Service Log</button>
     <div class="nav-footer"><div id="userEmail"></div><button id="signOut">Sign out</button></div>
   </nav>
-  <main id="main"></main>
+  <div class="content">
+    <header class="topbar"><span class="biz">Nautical Comfort Consultants</span> <span>— Service Dashboard</span> <span class="powered">· Powered by Helmsman</span></header>
+    <main id="main"></main>
+  </div>
 </section>
 
 <div id="modalRoot"></div>
@@ -178,6 +228,22 @@
 const SUPABASE_URL = 'https://fpqrnrtxbrfnghpwawbl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_qVDUz0twd0UNebU9OgnnBw_ElUjIckR';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ---------- business rules (NCC service authorization form) ----------
+const BIZ = 'Nautical Comfort Consultants';
+const RATES = { serviceCall: 250, includedHours: 0.5, halfHour: 95, taxRate: 0.06625 };
+const SERVICE_TYPES = ['Annual A/C Tune-Up', 'A/C Repair', 'Ice Maker Repair', 'Refrigeration Repair', 'Refrigerant Recharge & Leak Detection',
+  'Water Pump Repair', 'Installation (Split/Self-contained)', 'Spring Commissioning', 'Fall Winterization'];
+const SPRING = 'Spring Commissioning', FALL = 'Fall Winterization', TUNEUP = 'Annual A/C Tune-Up', INSTALL = 'Installation (Split/Self-contained)';
+// What resets a unit's maintenance clock: its own tune-up or installation, or a spring commissioning of the boat (covers every system aboard).
+const UNIT_RESET_TYPES = new Set([TUNEUP, INSTALL]);
+const AREAS = { Local: 'Belmar, Manasquan, Brielle, Point Pleasant, Forked River', North: 'Atlantic Highlands, Keyport', South: 'Barnegat, Cape May' };
+const SYSTEM_TYPES = ['Self-contained', 'Split', 'Ice maker', 'Refrigeration'];
+const unitTypeFor = (s) => ({ 'Self-contained': 'AC', 'Split': 'AC', 'Ice maker': 'Ice maker', 'Refrigeration': 'Refrigeration' })[s] || 'AC';
+const BRANDS = ['Dometic', 'Cruisair', 'Marine Air', 'Eskimo Ice', 'Webasto', 'Isotherm'];
+const MARINAS = ['Belmar Marina', 'Manasquan Inlet Marina', 'Brielle Yacht Basin', 'Point Pleasant Harbor', 'Forked River Marina',
+  'Atlantic Highlands Harbor', 'Keyport Marina', 'Barnegat Bay Marina', 'Cape May Harbor Marina'];
+const DEFAULT_TECH = 'Marc';
 
 const state = { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '' };
 
@@ -194,14 +260,59 @@ const addMonths = (iso, n) => {
   const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
   t.setDate(Math.min(d, last)); return isoDate(t);
 };
+const dow = (iso) => new Date(iso + 'T12:00:00').getDay();
+const isWeekend = (iso) => [0, 6].includes(dow(iso));
+const nextWeekday = (iso) => { let d = iso; while (isWeekend(d)) d = addDays(d, 1); return d; };
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 const fmtDate = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const fmtDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
 const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const money2 = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const phoneDigits = (p) => String(p || '').replace(/[^\d+]/g, '');
+const telLink = (p) => p ? `<a href="tel:${esc(phoneDigits(p))}">${esc(p)}</a>` : '';
+const maxOf = (arr) => arr.filter(Boolean).sort().pop() || null;
+const r2 = (n) => Math.round(Number((Number(n) * 100).toFixed(6))) / 100; // round half-up to cents without float drift (54.325 -> 54.33)
+const halfUp = (h) => Math.ceil(Math.round(Math.max(0, Number(h) || 0) * 2 * 1e6) / 1e6) / 2; // bill in half-hour blocks
+const hrs = (h) => `${Number(h)} hr${Number(h) === 1 ? '' : 's'}`;
 
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+
+// Price a job with NCC's rates. Travel is only billed for the North and South service areas.
+function priceJob({ labor_hours, travel_hours, parts_cost }, area) {
+  const extraLabor = halfUp(Math.max(0, (Number(labor_hours) || 0) - RATES.includedHours));
+  const travel = area === 'Local' ? 0 : halfUp(travel_hours);
+  const parts = r2(Math.max(0, Number(parts_cost) || 0));
+  const laborCharge = extraLabor * 2 * RATES.halfHour;
+  const travelCharge = travel * 2 * RATES.halfHour;
+  const subtotal = r2(RATES.serviceCall + laborCharge + travelCharge + parts);
+  const tax = r2(subtotal * RATES.taxRate);
+  return { extraLabor, travel, laborCharge, travelCharge, parts, subtotal, tax, total: r2(subtotal + tax) };
+}
+const recSubtotal = (r) => Number(r.subtotal ?? r.cost ?? 0); // revenue = before sales tax
+const recTotal = (r) => Number(r.total ?? r.cost ?? 0);
+
+// Times are stored as "HH:MM[:SS]"; durations in hours.
+const timeToHours = (t) => { if (!t) return null; const [h, m] = String(t).split(':').map(Number); return h + (m || 0) / 60; };
+const fmtHour = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const ap = hh >= 12 ? 'PM' : 'AM'; return `${((hh + 11) % 12) + 1}:${pad(mm)} ${ap}`; };
+function timeWindow(r) {
+  const s = timeToHours(r.start_time); if (s == null) return '';
+  return `${fmtHour(s)}–${fmtHour(s + (Number(r.duration_hours) || 4))}`;
+}
+function scheduleWarnings(date, time, dur) {
+  const w = [];
+  if (!date) return w;
+  if (isWeekend(date)) w.push(`${fmtDay(date)} is outside NCC service hours (Mon–Fri, 8am–5pm).`);
+  const s = timeToHours(time);
+  if (s != null) {
+    const e = s + (Number(dur) || 0);
+    if (s < 8) w.push(`Starts at ${fmtHour(s)}, before the 8:00 AM start of service hours.`);
+    if (e > 17) w.push(`Ends at ${fmtHour(e)}, after service hours end at 5:00 PM.`);
+  }
+  if (date < todayISO()) w.push('That date is in the past.');
+  return w;
 }
 
 function dueStatus(nextDue) {
@@ -227,23 +338,55 @@ async function loadAll() {
 const customerById = (id) => state.customers.find(c => c.id === id);
 const boatById = (id) => state.boats.find(b => b.id === id);
 const unitById = (id) => state.units.find(u => u.id === id);
+const areaOfUnit = (unitId) => { const u = unitById(unitId); const b = u && boatById(u.boat_id); const c = b && customerById(b.customer_id); return c?.service_area || 'Local'; };
+const unitsOfBoat = (boatId) => state.units.filter(u => u.boat_id === boatId);
+const primaryUnit = (boatId) => { const us = unitsOfBoat(boatId); return us.find(u => u.unit_type === 'AC') || us[0] || null; };
+function unitLabel(u) { return `${u.brand || ''} ${u.model || ''}`.trim() || u.system_type || u.unit_type; }
+function unitIcon(u) { return u.unit_type === 'AC' ? '❄️' : u.unit_type === 'Ice maker' ? '🧊' : '🥶'; }
 
-// Enrich each unit with boat, customer, last service, next due, scheduled job
+// Enrich each unit with boat, customer, last tune-up, next due, and any booked job
 function enrichedUnits() {
+  const done = state.records.filter(r => r.status === 'Completed');
+  const springByBoat = {}, springBookedByBoat = {};
+  for (const r of state.records) {
+    if (r.service_type !== SPRING) continue;
+    const bId = unitById(r.unit_id)?.boat_id; if (!bId) continue;
+    if (r.status === 'Completed') springByBoat[bId] = maxOf([springByBoat[bId], r.service_date]);
+    else if (!springBookedByBoat[bId] || r.service_date < springBookedByBoat[bId].service_date) springBookedByBoat[bId] = r;
+  }
   return state.units.map(u => {
     const boat = boatById(u.boat_id) || {};
     const customer = customerById(boat.customer_id) || {};
     const recs = state.records.filter(r => r.unit_id === u.id);
-    const done = recs.filter(r => r.status === 'Completed').map(r => r.service_date).sort();
-    const lastService = done[done.length - 1] || null;
+    const lastService = maxOf([...done.filter(r => r.unit_id === u.id && UNIT_RESET_TYPES.has(r.service_type)).map(r => r.service_date), springByBoat[u.boat_id]]);
+    const lastVisit = maxOf(recs.filter(r => r.status === 'Completed').map(r => r.service_date));
     const base = lastService || u.install_date || todayISO();
     const nextDue = addMonths(base, Number(u.service_interval_months) || 12);
-    const scheduled = recs.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
-    return { ...u, boat, customer, lastService, nextDue, scheduled, status: dueStatus(nextDue) };
+    const ownBooked = recs.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
+    const scheduled = ownBooked || springBookedByBoat[u.boat_id] || null;
+    return { ...u, boat, customer, lastService, lastVisit, nextDue, scheduled, status: dueStatus(nextDue) };
   });
 }
 
-function unitLabel(u) { return `${u.brand || ''} ${u.model || ''}`.trim() || u.unit_type; }
+// ---------- seasons ----------
+// Spring commissioning: the coming season (this year until June, then next year). Fall winterization: this year's fall (last year's in Jan–Mar).
+function seasonYears() { const d = new Date(), y = d.getFullYear(), m = d.getMonth(); return { spring: m >= 5 ? y + 1 : y, fall: m < 3 ? y - 1 : y }; }
+function seasonStatus() {
+  const { spring, fall } = seasonYears();
+  return state.boats.map(b => {
+    const ids = new Set(unitsOfBoat(b.id).map(u => u.id));
+    const recs = state.records.filter(r => ids.has(r.unit_id));
+    const pick = (type, yr) => recs.filter(r => r.service_type === type && r.service_date.startsWith(String(yr))).sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
+    const last = (type) => maxOf(recs.filter(r => r.service_type === type && r.status === 'Completed').map(r => r.service_date));
+    return { boat: b, customer: customerById(b.customer_id) || {}, hasUnits: ids.size > 0, springRec: pick(SPRING, spring), fallRec: pick(FALL, fall), lastSpring: last(SPRING), lastFall: last(FALL) };
+  });
+}
+function suggestedDate(type) {
+  const { spring, fall } = seasonYears(); const today = todayISO();
+  if (type === SPRING) { const d = `${spring}-04-15`; return nextWeekday(d > today ? d : addDays(today, 3)); }
+  if (type === FALL) { const d = `${fall}-10-01`; return nextWeekday(d > today ? d : addDays(today, 3)); }
+  return nextWeekday(addDays(today, 3));
+}
 
 // ---------- render router ----------
 function render() {
@@ -257,86 +400,126 @@ function render() {
 
 // ---------- dashboard ----------
 function renderDashboard(units) {
-  const today = todayISO(); const monthPrefix = today.slice(0, 7);
+  const today = todayISO(); const monthPrefix = today.slice(0, 7), yearPrefix = today.slice(0, 4);
+  const completed = state.records.filter(r => r.status === 'Completed');
   const overdue = units.filter(u => u.status.diff < 0);
   const dueSoon = units.filter(u => u.status.diff >= 0 && u.status.diff <= 30);
-  const revenueMonth = state.records.filter(r => r.status === 'Completed' && r.service_date.startsWith(monthPrefix)).reduce((s, r) => s + Number(r.cost), 0);
-  const yearPrefix = today.slice(0, 4);
-  const revenueYear = state.records.filter(r => r.status === 'Completed' && r.service_date.startsWith(yearPrefix)).reduce((s, r) => s + Number(r.cost), 0);
-  const upcoming = state.records.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date));
-  const recent = state.records.filter(r => r.status === 'Completed').slice(0, 5);
+  const revenueMonth = completed.filter(r => r.service_date.startsWith(monthPrefix)).reduce((s, r) => s + recSubtotal(r), 0);
+  const revenueYear = completed.filter(r => r.service_date.startsWith(yearPrefix)).reduce((s, r) => s + recSubtotal(r), 0);
+  const upcoming = state.records.filter(r => r.status === 'Scheduled').sort((a, b) => (a.service_date + (a.start_time || '')).localeCompare(b.service_date + (b.start_time || '')));
+  const recent = [...completed].sort((a, b) => b.service_date.localeCompare(a.service_date)).slice(0, 5);
   const atRisk = [...overdue, ...dueSoon].filter(u => !u.scheduled);
-  const revenueAtRisk = atRisk.length * avgTicket();
+  const springOpen = seasonStatus().filter(s => !s.springRec);
+  const { spring } = seasonYears();
 
   return `
   <div class="page-head"><div><h1>Good ${greeting()}, captain.</h1><div class="sub">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div></div>
     <button class="btn btn-primary" onclick="openServiceModal()">+ Log service</button></div>
   <div class="kpis">
-    <div class="card kpi alert"><div class="label">Units overdue</div><div class="value">${overdue.length}</div><div class="hint">Past their service interval</div></div>
-    <div class="card kpi"><div class="label">Due in next 30 days</div><div class="value" style="color:var(--amber)">${dueSoon.length}</div><div class="hint">Call before a competitor does</div></div>
-    <div class="card kpi"><div class="label">Revenue this month</div><div class="value">${money(revenueMonth)}</div><div class="hint">${money(revenueYear)} year to date</div></div>
-    <div class="card kpi"><div class="label">Repeat revenue at risk</div><div class="value" style="color:var(--teal)">${money(revenueAtRisk)}</div><div class="hint">${atRisk.length} unscheduled units × ${money(avgTicket())} avg ticket</div></div>
+    <div class="card kpi alert link" onclick="openReminders('overdue')"><div class="label">Units overdue</div><div class="value">${overdue.length}</div><div class="hint">Past their tune-up interval</div></div>
+    <div class="card kpi link" onclick="openReminders('soon')"><div class="label">Due in next 30 days</div><div class="value" style="color:var(--amber)">${dueSoon.length}</div><div class="hint">Call before a competitor does</div></div>
+    <div class="card kpi"><div class="label">Revenue this month</div><div class="value">${money(revenueMonth)}</div><div class="hint">${money(revenueYear)} year to date · before tax</div></div>
+    <div class="card kpi"><div class="label">Repeat revenue at risk</div><div class="value" style="color:var(--teal)">${money(atRisk.length * avgTicket())}</div><div class="hint">${atRisk.length} unbooked units × ${money(avgTicket())} avg ticket</div></div>
+    <div class="card kpi link" onclick="openReminders('season')"><div class="label">Spring commissioning not booked</div><div class="value" style="color:var(--navy)">${springOpen.length}</div><div class="hint">Boats with no ${spring} commissioning</div></div>
   </div>
   <div class="grid-2">
     <div class="card"><h3>Needs a call <button class="btn btn-ghost btn-sm" onclick="go('reminders')">View all</button></h3>
       ${atRisk.length ? `<table>${atRisk.sort((a,b) => a.status.diff - b.status.diff).slice(0, 6).map(u => `
-        <tr class="clickable" onclick="openCustomer('${u.customer.id}')"><td><b>${esc(u.customer.name)}</b><div class="muted small">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)}</div></td>
+        <tr class="clickable" onclick="openCustomer('${u.customer.id}')"><td><b>${esc(u.customer.name)}</b><div class="muted small">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)} · ${esc(u.boat.marina)}</div></td>
         <td style="text-align:right"><span class="pill ${u.status.cls}">${u.status.label}</span></td></tr>`).join('')}</table>`
         : `<div class="empty">Every unit is current. Nice work.</div>`}
     </div>
     <div class="card"><h3>Scheduled jobs</h3>
       ${upcoming.length ? `<table>${upcoming.map(r => { const u = units.find(x => x.id === r.unit_id) || {}; return `
-        <tr><td><b>${fmtDate(r.service_date)}</b><div class="muted small">${esc(r.service_type)}</div></td>
-        <td>${esc(u.customer?.name)}<div class="muted small">${esc(u.boat?.name)} · ${esc(r.work_done)}</div></td>
-        <td style="text-align:right"><button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button></td></tr>`; }).join('')}</table>`
+        <tr><td style="width:120px"><b>${fmtDate(r.service_date)}</b><div class="muted small">${timeWindow(r)}</div>${isWeekend(r.service_date) ? '<span class="pill amber">Weekend</span>' : ''}</td>
+        <td>${esc(u.customer?.name)} · ${esc(u.boat?.name)}<div class="muted small">${esc(r.service_type)} · ${esc(u.boat?.marina)}</div></td>
+        <td class="num"><div class="row-actions" style="justify-content:flex-end"><button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Estimate</button><button class="btn btn-primary btn-sm" onclick="completeJob('${r.id}')">Complete</button></div></td></tr>`; }).join('')}</table>`
         : `<div class="empty">No jobs scheduled. Check reminders to fill the calendar.</div>`}
       <h3 style="margin-top:22px">Recent work</h3>
-      <table>${recent.map(r => { const u = units.find(x => x.id === r.unit_id) || {}; return `
-        <tr><td class="muted small" style="width:95px">${fmtDate(r.service_date)}</td><td>${esc(u.customer?.name)}<div class="muted small">${esc(r.work_done)}</div></td><td style="text-align:right">${money(r.cost)}</td></tr>`; }).join('')}</table>
+      ${recent.length ? `<table>${recent.map(r => { const u = units.find(x => x.id === r.unit_id) || {}; return `
+        <tr class="clickable" onclick="openInvoice('${r.id}')"><td class="muted small" style="width:95px">${fmtDate(r.service_date)}</td><td>${esc(u.customer?.name)}<div class="muted small">${esc(r.service_type)}</div></td><td class="num">${money2(recTotal(r))}</td></tr>`; }).join('')}</table>`
+        : '<div class="empty">No completed work yet.</div>'}
     </div>
   </div>`;
 }
 
 function greeting() { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; }
 function avgTicket() {
-  const done = state.records.filter(r => r.status === 'Completed' && Number(r.cost) > 0);
-  return done.length ? Math.round(done.reduce((s, r) => s + Number(r.cost), 0) / done.length) : 0;
+  const done = state.records.filter(r => r.status === 'Completed' && recSubtotal(r) > 0);
+  return done.length ? Math.round(done.reduce((s, r) => s + recSubtotal(r), 0) / done.length) : 0;
 }
 
 // ---------- reminders ----------
+function openReminders(tab) { state.reminderTab = tab; state.view = 'reminders'; state.customerId = null; render(); window.scrollTo(0, 0); }
 function renderReminders(units) {
   const tabs = {
     overdue: units.filter(u => u.status.diff < 0),
     soon: units.filter(u => u.status.diff >= 0 && u.status.diff <= 30),
     quarter: units.filter(u => u.status.diff > 30 && u.status.diff <= 90),
   };
-  const list = tabs[state.reminderTab].sort((a, b) => a.status.diff - b.status.diff);
-  return `
-  <div class="page-head"><div><h1>Maintenance reminders</h1><div class="sub">Each unit comes due a set number of months (default 12) after its last completed service.</div></div></div>
+  const season = seasonStatus();
+  const springOpen = season.filter(s => !s.springRec), fallOpen = season.filter(s => !s.fallRec);
+  const tabBtn = (key, label) => `<button class="tab ${state.reminderTab===key?'active':''}" onclick="setReminderTab('${key}')">${label}</button>`;
+  const head = `
+  <div class="page-head"><div><h1>Maintenance reminders</h1><div class="sub">A unit comes due 12 months (or its set interval) after its last tune-up, installation, or spring commissioning.</div></div></div>
   <div class="tabs">
-    <button class="tab ${state.reminderTab==='overdue'?'active':''}" onclick="setReminderTab('overdue')">Overdue (${tabs.overdue.length})</button>
-    <button class="tab ${state.reminderTab==='soon'?'active':''}" onclick="setReminderTab('soon')">Next 30 days (${tabs.soon.length})</button>
-    <button class="tab ${state.reminderTab==='quarter'?'active':''}" onclick="setReminderTab('quarter')">31–90 days (${tabs.quarter.length})</button>
-  </div>
+    ${tabBtn('overdue', `Overdue (${tabs.overdue.length})`)}${tabBtn('soon', `Next 30 days (${tabs.soon.length})`)}${tabBtn('quarter', `31–90 days (${tabs.quarter.length})`)}${tabBtn('season', `🌊 Season (${springOpen.length + fallOpen.length})`)}
+  </div>`;
+  if (state.reminderTab === 'season') return head + renderSeason(springOpen, fallOpen);
+
+  const list = (tabs[state.reminderTab] || tabs.overdue).sort((a, b) => a.status.diff - b.status.diff);
+  return head + `
   <div class="card">
-    ${list.length ? `<table><thead><tr><th>Customer</th><th>Boat / unit</th><th>Last service</th><th>Status</th><th>Reach out</th></tr></thead><tbody>
+    ${list.length ? `<table><thead><tr><th>Customer</th><th>Boat / unit</th><th>Last tune-up</th><th>Status</th><th>Reach out</th></tr></thead><tbody>
     ${list.map(u => `<tr>
-      <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.customer.marina)}${u.customer.slip ? ' · Slip ' + esc(u.customer.slip) : ''}</div></td>
+      <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.boat.marina)}${u.boat.slip ? ' · Slip ' + esc(u.boat.slip) : ''}</div></td>
       <td>${esc(u.boat.name)}<div class="muted small">${esc(unitLabel(u))} · ${esc(u.location || u.unit_type)}</div></td>
       <td>${fmtDate(u.lastService)}</td>
       <td><span class="pill ${u.status.cls}">${u.status.label}</span>${u.scheduled ? `<div style="margin-top:5px"><span class="pill blue">Booked ${fmtDate(u.scheduled.service_date)}</span></div>` : ''}</td>
       <td><div class="row-actions">
-        ${u.customer.phone ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(phoneDigits(u.customer.phone))}">📞 Call</a>
-        <a class="btn btn-ghost btn-sm" href="sms:${esc(phoneDigits(u.customer.phone))}?body=${encodeURIComponent(reminderText(u))}">💬 Text</a>` : ''}
-        ${u.scheduled ? '' : `<button class="btn btn-primary btn-sm" onclick="openScheduleModal('${u.id}')">Book</button>`}
+        ${contactButtons(u.customer.phone, tuneupText(u))}
+        ${u.scheduled ? '' : `<button class="btn btn-primary btn-sm" onclick="openServiceModal({ unitId: '${u.id}', mode: 'book', serviceType: '${u.unit_type === 'AC' ? TUNEUP : SPRING}' })">Book</button>`}
       </div></td></tr>`).join('')}
     </tbody></table>` : `<div class="empty">Nothing here. You're all caught up.</div>`}
   </div>`;
 }
-function reminderText(u) {
-  const first = (u.customer.name || '').split(' ')[0];
-  const when = u.status.diff < 0 ? 'is overdue for service' : `is due for service ${fmtDate(u.nextDue)}`;
-  return `Hi ${first}, the ${u.location || ''} ${u.unit_type} aboard ${u.boat.name} ${when}. Want me to get you on the schedule?`.replace(/\s+/g, ' ');
+function contactButtons(phone, text) {
+  if (!phone) return '<span class="muted small">No phone on file</span>';
+  const p = esc(phoneDigits(phone));
+  return `<a class="btn btn-ghost btn-sm" href="tel:${p}">📞 Call</a><a class="btn btn-ghost btn-sm" href="sms:${p}?body=${esc(encodeURIComponent(text))}">💬 Text</a>`;
+}
+const firstName = (c) => (c.name || '').split(/\s|&/)[0] || 'there';
+function tuneupText(u) {
+  const what = u.unit_type === 'AC' ? 'annual A/C tune-up' : 'annual service';
+  const when = u.status.diff < 0 ? `is overdue for its ${what}` : `is due for its ${what} on ${fmtDate(u.nextDue)}`;
+  return `Hi ${firstName(u.customer)}, it's ${BIZ}. The ${u.location ? u.location + ' ' : ''}${u.unit_type === 'AC' ? 'A/C' : u.unit_type.toLowerCase()} aboard ${u.boat.name} ${when}. Want us to get you on the schedule?`;
+}
+function springText(s) {
+  const { spring } = seasonYears();
+  return `Hi ${firstName(s.customer)}, it's ${BIZ}. We're filling the ${spring} spring commissioning schedule. Want us to lock in a date for ${s.boat.name}${s.boat.marina ? ' at ' + s.boat.marina : ''} before the season rush?`;
+}
+function fallText(s) {
+  return `Hi ${firstName(s.customer)}, it's ${BIZ}. ${s.boat.name} isn't on our fall winterization list yet. Want us to winterize the A/C and water systems before the freeze?`;
+}
+function renderSeason(springOpen, fallOpen) {
+  const { spring, fall } = seasonYears();
+  const table = (rows, type, lastKey, textFn) => rows.length ? `<table><thead><tr><th>Customer</th><th>Boat</th><th>Last done</th><th>Reach out</th></tr></thead><tbody>
+    ${rows.map(s => `<tr>
+      <td><a href="#" onclick="openCustomer('${s.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(s.customer.name)}</a><div class="muted small">${esc(s.customer.service_area || 'Local')} area</div></td>
+      <td>${esc(s.boat.name)}<div class="muted small">${esc(s.boat.marina)}${s.boat.slip ? ' · Slip ' + esc(s.boat.slip) : ''}</div></td>
+      <td>${s[lastKey] ? fmtDate(s[lastKey]) : '<span class="muted">Never with us</span>'}</td>
+      <td><div class="row-actions">${contactButtons(s.customer.phone, textFn(s))}
+        <button class="btn btn-primary btn-sm" onclick="bookSeason('${s.boat.id}', '${type}')">Book</button></div></td></tr>`).join('')}
+    </tbody></table>` : `<div class="empty">Every boat is booked. 🎉</div>`;
+  return `
+  <div class="card" style="margin-bottom:18px"><h3>🌱 No ${spring} spring commissioning booked <span class="pill gray">${springOpen.length} boats</span></h3>
+    ${table(springOpen, SPRING, 'lastSpring', springText)}</div>
+  <div class="card"><h3>❄️ No ${fall} fall winterization <span class="pill gray">${fallOpen.length} boats</span></h3>
+    ${table(fallOpen, FALL, 'lastFall', fallText)}</div>`;
+}
+function bookSeason(boatId, type) {
+  if (!unitsOfBoat(boatId).length) { toast('Add a unit to this boat first'); openCustomer(boatById(boatId).customer_id); return; }
+  openServiceModal({ boatId, mode: 'book', serviceType: type, date: suggestedDate(type) });
 }
 function setReminderTab(t) { state.reminderTab = t; render(); }
 
@@ -345,19 +528,19 @@ function renderCustomers(units) {
   const list = filterCustomers();
   return `
   <div class="page-head"><div><h1>Customers</h1><div class="sub">${state.customers.length} customers · ${state.boats.length} boats · ${state.units.length} units</div></div>
-    <div class="row-actions"><input class="search" id="search" placeholder="Search name, boat, marina…" value="${esc(state.search)}" oninput="state.search=this.value;rerenderCustomers()">
+    <div class="row-actions"><input class="search" id="search" placeholder="Search name, boat, marina, phone…" value="${esc(state.search)}" oninput="state.search=this.value;rerenderCustomers()">
     <button class="btn btn-primary" onclick="openCustomerModal()">+ Add customer</button></div></div>
   <div class="card" id="customerTable">${customerTable(list, units)}</div>`;
 }
 function customerTable(list, units) {
   if (!list.length) return `<div class="empty">No customers found.</div>`;
-  return `<table><thead><tr><th>Name</th><th>Boats</th><th>Marina</th><th>Phone</th><th>Next due</th></tr></thead><tbody>
+  return `<table><thead><tr><th>Name</th><th>Area</th><th>Boats</th><th>Phone</th><th>Next due</th></tr></thead><tbody>
   ${list.map(c => {
     const boats = state.boats.filter(b => b.customer_id === c.id);
-    const cu = units.filter(u => u.customer.id === c.id).sort((a, b) => a.status.diff - b.status.diff);
-    const next = cu[0];
+    const next = units.filter(u => u.customer.id === c.id).sort((a, b) => a.status.diff - b.status.diff)[0];
     return `<tr class="clickable" onclick="openCustomer('${c.id}')"><td><b>${esc(c.name)}</b><div class="muted small">${esc(c.email)}</div></td>
-    <td>${boats.map(b => esc(b.name)).join(', ') || '<span class="muted">—</span>'}</td><td>${esc(c.marina)}</td><td>${esc(c.phone)}</td>
+    <td><span class="pill gray">${esc(c.service_area || 'Local')}</span></td>
+    <td>${boats.map(b => `${esc(b.name)}<div class="muted small">${esc(b.marina)}</div>`).join('') || '<span class="muted">—</span>'}</td><td>${esc(c.phone)}</td>
     <td>${next ? `<span class="pill ${next.status.cls}">${next.status.label}</span>` : '<span class="pill gray">No units</span>'}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
@@ -365,176 +548,316 @@ function filterCustomers() {
   const q = state.search.trim().toLowerCase(); if (!q) return state.customers;
   const qd = q.replace(/\D/g, '');
   return state.customers.filter(c =>
-    [c.name, c.marina, c.slip, c.phone, c.email].join(' ').toLowerCase().includes(q) ||
+    [c.name, c.phone, c.email, c.service_area, c.notes].join(' ').toLowerCase().includes(q) ||
     (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(qd)) ||
-    state.boats.some(b => b.customer_id === c.id && [b.name, b.make_model].join(' ').toLowerCase().includes(q)));
+    state.boats.some(b => b.customer_id === c.id && [b.name, b.make_model, b.marina, b.slip, b.captain_name].join(' ').toLowerCase().includes(q)));
 }
-function rerenderCustomers() {
-  const units = enrichedUnits(); const list = filterCustomers();
-  $('#customerTable').innerHTML = customerTable(list, units);
-}
+function rerenderCustomers() { $('#customerTable').innerHTML = customerTable(filterCustomers(), enrichedUnits()); }
 function openCustomer(id) { state.view = 'customers'; state.customerId = id; render(); window.scrollTo(0, 0); }
 
 function renderCustomerDetail(units) {
   const c = customerById(state.customerId);
   if (!c) { state.customerId = null; return renderCustomers(units); }
   const boats = state.boats.filter(b => b.customer_id === c.id);
-  const lifetime = state.records.filter(r => r.status === 'Completed' && units.some(u => u.id === r.unit_id && u.customer.id === c.id)).reduce((s, r) => s + Number(r.cost), 0);
+  const lifetime = state.records.filter(r => r.status === 'Completed' && units.some(u => u.id === r.unit_id && u.customer.id === c.id)).reduce((s, r) => s + recSubtotal(r), 0);
+  const area = c.service_area || 'Local';
   return `
   <button class="back" onclick="state.customerId=null;render()">← All customers</button>
-  <div class="page-head"><div><h1>${esc(c.name)}</h1><div class="sub">Lifetime value: <b>${money(lifetime)}</b></div></div>
+  <div class="page-head"><div><h1>${esc(c.name)} <span class="pill gray" style="vertical-align:middle">${esc(area)} area</span></h1><div class="sub">Lifetime value: <b>${money(lifetime)}</b> before tax</div></div>
     <div class="row-actions">
       ${c.phone ? `<a class="btn btn-ghost" href="tel:${esc(phoneDigits(c.phone))}">📞 Call</a>` : ''}
       <button class="btn btn-ghost" onclick="openCustomerModal('${c.id}')">Edit</button>
       <button class="btn btn-primary" onclick="openBoatModal('${c.id}')">+ Add boat</button></div></div>
   <div class="card"><div class="info-grid">
-    <div><div class="k">Phone</div><div class="v">${esc(c.phone) || '—'}</div></div>
+    <div><div class="k">Phone</div><div class="v">${telLink(c.phone) || '—'}</div></div>
     <div><div class="k">Email</div><div class="v">${esc(c.email) || '—'}</div></div>
-    <div><div class="k">Marina</div><div class="v">${esc(c.marina) || '—'}</div></div>
-    <div><div class="k">Slip</div><div class="v">${esc(c.slip) || '—'}</div></div>
+    <div><div class="k">Service area</div><div class="v">${esc(area)}</div><div class="muted small">${area === 'Local' ? 'No travel charge' : 'Port-to-port travel billed at $95 / half hr'}</div></div>
+    <div><div class="k">Boats</div><div class="v">${boats.length}</div></div>
   </div>${c.notes ? `<div style="margin-top:14px" class="muted">📝 ${esc(c.notes)}</div>` : ''}</div>
-  ${boats.length ? boats.map(b => {
-    const bu = units.filter(u => u.boat_id === b.id);
-    return `<div class="card boat"><div class="boat-head"><div><h3>⛵ ${esc(b.name)}</h3><div class="muted small">${esc(b.make_model)}${b.length_ft ? ' · ' + b.length_ft + ' ft' : ''}${b.year ? ' · ' + b.year : ''}</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="openUnitModal('${b.id}')">+ Add unit</button></div>
-      ${bu.length ? bu.map(u => {
-        const hist = state.records.filter(r => r.unit_id === u.id);
-        return `<div class="unit"><div class="unit-top"><div>
-          <div class="unit-title">${u.unit_type === 'AC' ? '❄️' : '🧊'} ${esc(u.location || u.unit_type)} — ${esc(unitLabel(u))}</div>
-          <div class="muted small">${u.btu ? u.btu.toLocaleString() + ' BTU · ' : ''}${esc(u.refrigerant)}${u.install_date ? ' · Installed ' + fmtDate(u.install_date) : ''} · Every ${u.service_interval_months} mo</div></div>
-          <div class="row-actions" style="align-items:center"><span class="pill ${u.status.cls}">${u.status.label}</span>
-          <button class="btn btn-primary btn-sm" onclick="openServiceModal('${u.id}')">Log service</button></div></div>
-          <div class="history">${hist.length ? hist.map(r => `<div class="history-item"><span>${fmtDate(r.service_date)}</span>
-            <span><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${esc(r.status === 'Scheduled' ? 'Scheduled' : r.service_type)}</span></span>
-            <span>${esc(r.work_done)}${r.parts ? `<span class="muted"> · Parts: ${esc(r.parts)}</span>` : ''}</span><span style="text-align:right">${r.status === 'Scheduled' ? `<button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button>` : money(r.cost)}</span></div>`).join('')
-            : '<div class="muted small">No service history yet.</div>'}</div></div>`;
-      }).join('') : '<div class="muted">No units yet. Add the AC or refrigeration units aboard.</div>'}
-    </div>`;
-  }).join('') : `<div class="card boat empty">No boats yet. <a href="#" onclick="openBoatModal('${c.id}');return false" style="color:var(--teal)">Add the first boat</a>.</div>`}`;
+  ${boats.length ? boats.map(b => renderBoat(b, units)).join('') : `<div class="card boat empty">No boats yet. <a href="#" onclick="openBoatModal('${c.id}');return false" style="color:var(--teal)">Add the first boat</a>.</div>`}`;
+}
+function renderBoat(b, units) {
+  const bu = units.filter(u => u.boat_id === b.id);
+  const contact = (name, phone) => (name || phone) ? `${esc(name)}${phone ? `<div>${telLink(phone)}</div>` : ''}` : '—';
+  return `<div class="card boat"><div class="boat-head"><div><h3>⛵ ${esc(b.name)}</h3><div class="muted small">${esc(b.make_model)}${b.length_ft ? ' · ' + b.length_ft + ' ft' : ''}${b.year ? ' · ' + b.year : ''}</div></div>
+      <div class="row-actions"><button class="btn btn-ghost btn-sm" onclick="openBoatModal('${b.customer_id}', '${b.id}')">Edit boat</button>
+      <button class="btn btn-ghost btn-sm" onclick="openUnitModal('${b.id}')">+ Add unit</button>
+      ${bu.length ? `<button class="btn btn-primary btn-sm" onclick="openServiceModal({ boatId: '${b.id}', mode: 'book' })">Book job</button>` : ''}</div></div>
+    <div class="boat-info info-grid">
+      <div><div class="k">Marina / slip</div><div class="v">${esc(b.marina) || '—'}${b.slip ? ` · Slip ${esc(b.slip)}` : ''}</div></div>
+      <div><div class="k">Key location</div><div class="v">${esc(b.key_location) || '—'}</div></div>
+      <div><div class="k">Captain</div><div class="v">${contact(b.captain_name, b.captain_phone)}</div></div>
+      <div><div class="k">Marina contact</div><div class="v">${contact(b.marina_contact_name, b.marina_contact_phone)}</div></div>
+    </div>
+    ${bu.length ? bu.map(u => {
+      const hist = state.records.filter(r => r.unit_id === u.id);
+      return `<div class="unit"><div class="unit-top"><div>
+        <div class="unit-title">${unitIcon(u)} ${esc(u.location || u.unit_type)} — ${esc(unitLabel(u))}</div>
+        <div class="muted small">${esc(u.system_type || u.unit_type)}${u.btu ? ' · ' + u.btu.toLocaleString() + ' BTU' : ''}${u.refrigerant ? ' · ' + esc(u.refrigerant) : ''}${u.install_date ? ' · Installed ' + fmtDate(u.install_date) : ''} · Every ${u.service_interval_months} mo</div></div>
+        <div class="row-actions" style="align-items:center"><span class="pill ${u.status.cls}">${u.status.label}</span>
+        <button class="btn btn-ghost btn-sm" onclick="openServiceModal({ unitId: '${u.id}', mode: 'book' })">Book</button>
+        <button class="btn btn-primary btn-sm" onclick="openServiceModal({ unitId: '${u.id}' })">Log service</button></div></div>
+        <div class="history">${hist.length ? hist.map(r => `<div class="history-item"><span>${fmtDate(r.service_date)}</span>
+          <span><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${r.status === 'Scheduled' ? 'Scheduled · ' : ''}${esc(r.service_type)}</span></span>
+          <span>${esc(r.work_done)}${r.parts ? `<span class="muted"> · Parts: ${esc(r.parts)}</span>` : ''}</span>
+          <span class="acts">${r.status === 'Scheduled'
+            ? `<button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Estimate</button><button class="btn btn-primary btn-sm" onclick="completeJob('${r.id}')">Complete</button>`
+            : `<b>${money2(recTotal(r))}</b><button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Invoice</button>`}</span></div>`).join('')
+          : '<div class="muted small">No service history yet.</div>'}</div></div>`;
+    }).join('') : '<div class="muted">No units yet. Add the A/C, ice maker and refrigeration units aboard.</div>'}
+  </div>`;
 }
 
 // ---------- service log ----------
 function renderService(units) {
   let list = state.records;
   if (state.serviceTab !== 'all') list = list.filter(r => r.status === state.serviceTab);
-  const total = list.filter(r => r.status === 'Completed').reduce((s, r) => s + Number(r.cost), 0);
+  const total = list.filter(r => r.status === 'Completed').reduce((s, r) => s + recSubtotal(r), 0);
   return `
-  <div class="page-head"><div><h1>Service log</h1><div class="sub">${list.length} records · ${money(total)} completed work</div></div>
+  <div class="page-head"><div><h1>Service log</h1><div class="sub">${list.length} records · ${money(total)} completed work before tax</div></div>
     <button class="btn btn-primary" onclick="openServiceModal()">+ Log service</button></div>
   <div class="tabs">${['all','Scheduled','Completed'].map(t => `<button class="tab ${state.serviceTab===t?'active':''}" onclick="state.serviceTab='${t}';render()">${t === 'all' ? 'All' : t}</button>`).join('')}</div>
-  <div class="card">${list.length ? `<table><thead><tr><th>Date</th><th>Customer / boat</th><th>Unit</th><th>Work</th><th>Tech</th><th>Cost</th><th></th></tr></thead><tbody>
+  <div class="card">${list.length ? `<table><thead><tr><th>Date</th><th>Customer / boat</th><th>Unit</th><th>Service</th><th>Tech</th><th class="num">Total</th><th></th></tr></thead><tbody>
   ${list.map(r => { const u = units.find(x => x.id === r.unit_id) || { customer: {}, boat: {} }; return `<tr>
-    <td>${fmtDate(r.service_date)}<div style="margin-top:4px"><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${esc(r.status === 'Scheduled' ? 'Scheduled' : r.service_type)}</span></div></td>
-    <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.boat.name)}</div></td>
+    <td>${fmtDate(r.service_date)}${r.status === 'Scheduled' ? `<div class="muted small">${timeWindow(r)}</div><span class="pill blue">Scheduled</span>${isWeekend(r.service_date) ? ' <span class="pill amber">Weekend</span>' : ''}` : ''}</td>
+    <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.boat.name)} · ${esc(u.boat.marina)}</div></td>
     <td>${esc(u.location || u.unit_type)}<div class="muted small">${esc(unitLabel(u))}</div></td>
-    <td>${esc(r.work_done)}${r.parts ? `<div class="muted small">Parts: ${esc(r.parts)}</div>` : ''}</td>
-    <td>${esc(r.tech)}</td><td>${money(r.cost)}</td>
-    <td>${r.status === 'Scheduled' ? `<button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button>` : ''}</td></tr>`; }).join('')}
+    <td><b>${esc(r.service_type)}</b><div class="muted small">${esc(r.work_done)}${r.parts ? ` · Parts: ${esc(r.parts)}` : ''}</div></td>
+    <td>${esc(r.tech)}</td><td class="num">${money2(recTotal(r))}${r.status === 'Scheduled' ? '<div class="muted small">estimate</div>' : ''}</td>
+    <td><div class="row-actions" style="justify-content:flex-end;flex-wrap:nowrap">${r.status === 'Scheduled'
+      ? `<button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Estimate</button><button class="btn btn-primary btn-sm" onclick="completeJob('${r.id}')">Complete</button>`
+      : `<button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Invoice</button>`}</div></td></tr>`; }).join('')}
   </tbody></table>` : '<div class="empty">No records.</div>'}</div>`;
 }
 
 // ---------- modals ----------
-function modal(title, fieldsHtml, onSubmit, submitLabel = 'Save') {
-  $('#modalRoot').innerHTML = `<div class="modal-bg" id="mbg"><div class="modal"><h2>${title}</h2>
-    <form id="mform">${fieldsHtml}<div class="error hidden" id="merr"></div>
+// onSubmit(data) returns an error (or message) to keep the modal open, or nothing on success.
+function modal(title, fieldsHtml, onSubmit, submitLabel = 'Save', opts = {}) {
+  $('#modalRoot').innerHTML = `<div class="modal-bg" id="mbg"><div class="modal ${opts.wide ? 'wide' : ''}"><h2>${title}</h2>
+    <form id="mform" novalidate>${fieldsHtml}<div class="error hidden" id="merr"></div>
     <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit" id="msubmit">${submitLabel}</button></div></form></div></div>`;
   $('#mbg').addEventListener('click', e => { if (e.target.id === 'mbg') closeModal(); });
-  $('#mform').addEventListener('submit', async e => {
+  const form = $('#mform');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     if ($('#msubmit').disabled) return;
-    const data = Object.fromEntries(new FormData(e.target).entries());
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const data = Object.fromEntries(new FormData(form).entries());
     for (const k in data) {
       if (typeof data[k] === 'string') data[k] = data[k].trim();
       if (data[k] === '') data[k] = null;
-      else if (e.target.elements[k]?.type === 'number') data[k] = Number(data[k]);
+      else if (form.elements[k]?.type === 'number') data[k] = Number(data[k]);
     }
     $('#msubmit').disabled = true;
     let err;
     try { err = await onSubmit(data); } catch (ex) { err = ex; }
     if (err) { $('#merr').textContent = err.message || String(err); $('#merr').classList.remove('hidden'); $('#msubmit').disabled = false; return; }
     closeModal(); await loadAll(); render();
+    if (opts.afterSave) opts.afterSave();
   });
-  const first = $('#mform input, #mform select'); if (first) first.focus();
+  if (opts.onOpen) opts.onOpen(form);
+  const first = form.querySelector('input:not([type=hidden]):not(:disabled), select'); if (first) first.focus();
 }
 function closeModal() { $('#modalRoot').innerHTML = ''; }
-const f = (label, name, type = 'text', value = '', extra = '') => `<div class="field"><label>${label}</label><input type="${type}" name="${name}" value="${esc(value)}" ${extra}></div>`;
+const f = (label, name, type = 'text', value = '', extra = '', hint = '') => `<div class="field"><label>${label}</label><input type="${type}" name="${name}" value="${esc(value)}" ${extra}>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+const sel = (label, name, options, selected, extra = '') => `<div class="field"><label>${label}</label><select name="${name}" ${extra}>${options.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(t)}</option>`; }).join('')}</select></div>`;
+const datalist = (id, items) => `<datalist id="${id}">${items.map(i => `<option value="${esc(i)}">`).join('')}</datalist>`;
 
 function openCustomerModal(id) {
   const c = id ? customerById(id) : {};
   modal(id ? 'Edit customer' : 'New customer', `
     ${f('Name *', 'name', 'text', c.name, 'required')}
     <div class="form-row">${f('Phone', 'phone', 'tel', c.phone)}${f('Email', 'email', 'email', c.email)}</div>
-    <div class="form-row">${f('Marina', 'marina', 'text', c.marina)}${f('Slip', 'slip', 'text', c.slip)}</div>
+    ${sel('Service area *', 'service_area', Object.keys(AREAS).map(a => [a, `${a} — ${AREAS[a]}`]), c.service_area || 'Local')}
+    <div class="hint muted small" style="margin:-8px 0 14px">North and South calls add port-to-port travel at $95 per half hour.</div>
     <div class="field"><label>Notes</label><textarea name="notes">${esc(c.notes)}</textarea></div>`,
     async (d) => {
-      const res = id ? await sb.from('customers').update(d).eq('id', id) : await sb.from('customers').insert(d).select().single();
+      const res = id ? await sb.from('customers').update(d).eq('id', id).select() : await sb.from('customers').insert(d).select().single();
       if (res.error) return res.error;
       toast(id ? 'Customer updated' : 'Customer added');
       if (!id) { state.view = 'customers'; state.customerId = res.data.id; }
     });
 }
 
-function openBoatModal(customerId) {
-  modal('Add boat', `
-    ${f('Boat name *', 'name', 'text', '', 'required')}
-    ${f('Make / model', 'make_model', 'text', '', 'placeholder="e.g. Viking 52 Convertible"')}
-    <div class="form-row">${f('Length (ft)', 'length_ft', 'number', '', 'min="1" step="1"')}${f('Year', 'year', 'number', '', `min="1950" max="${new Date().getFullYear() + 2}" step="1"`)}</div>`,
-    async (d) => { const { error } = await sb.from('boats').insert({ ...d, customer_id: customerId }); if (!error) toast('Boat added'); return error; });
+function openBoatModal(customerId, boatId) {
+  const b = boatId ? boatById(boatId) : {};
+  modal(boatId ? `Edit boat — ${esc(b.name)}` : 'Add boat', `
+    <div class="form-row">${f('Boat name *', 'name', 'text', b.name, 'required')}${f('Make / model', 'make_model', 'text', b.make_model, 'placeholder="e.g. Viking 52 Convertible"')}</div>
+    <div class="form-row">${f('Length (ft)', 'length_ft', 'number', b.length_ft, 'min="10" max="200" step="1"')}${f('Year', 'year', 'number', b.year, `min="1950" max="${new Date().getFullYear() + 2}" step="1"`)}</div>
+    <div class="section-label">Where it lives</div>
+    <div class="form-row">${f('Marina', 'marina', 'text', b.marina, 'list="marinaList"')}${f('Slip', 'slip', 'text', b.slip)}</div>
+    ${f('Key location', 'key_location', 'text', b.key_location, 'placeholder="e.g. Lockbox on dock box"')}
+    <div class="section-label">Contacts</div>
+    <div class="form-row">${f('Captain', 'captain_name', 'text', b.captain_name)}${f('Captain phone', 'captain_phone', 'tel', b.captain_phone)}</div>
+    <div class="form-row">${f('Marina contact', 'marina_contact_name', 'text', b.marina_contact_name)}${f('Marina contact phone', 'marina_contact_phone', 'tel', b.marina_contact_phone)}</div>
+    ${datalist('marinaList', MARINAS)}`,
+    async (d) => {
+      const { error } = boatId ? await sb.from('boats').update(d).eq('id', boatId) : await sb.from('boats').insert({ ...d, customer_id: customerId });
+      if (!error) toast(boatId ? 'Boat updated' : 'Boat added'); return error;
+    });
 }
 
 function openUnitModal(boatId) {
   modal('Add unit', `
-    <div class="form-row"><div class="field"><label>Type *</label><select name="unit_type"><option>AC</option><option>Refrigeration</option><option>Ice maker</option><option>Chiller</option></select></div>
+    <div class="form-row">${sel('System type *', 'system_type', SYSTEM_TYPES, 'Self-contained', 'required')}
     ${f('Location aboard', 'location', 'text', '', 'placeholder="e.g. Salon, Master stateroom"')}</div>
-    <div class="form-row">${f('Brand', 'brand', 'text', '', 'placeholder="Dometic, Marine Air…"')}${f('Model', 'model')}</div>
+    <div class="form-row">${f('Brand', 'brand', 'text', '', 'list="brandList" placeholder="Dometic, Cruisair, Marine Air…"')}${f('Model', 'model')}</div>
     <div class="form-row">${f('BTU', 'btu', 'number', '', 'min="0" step="1"')}
-      <div class="field"><label>Refrigerant</label><select name="refrigerant"><option>R-410A</option><option>R-134a</option><option>R-404A</option><option>R-22</option><option>R-454B</option></select></div></div>
-    <div class="form-row">${f('Install date', 'install_date', 'date')}${f('Service every (months) *', 'service_interval_months', 'number', '12', 'min="1" max="60" step="1" required')}</div>`,
-    async (d) => { const { error } = await sb.from('units').insert({ ...d, boat_id: boatId }); if (!error) toast('Unit added'); return error; });
+      ${sel('Refrigerant', 'refrigerant', ['R-410A', 'R-134a', 'R-404A', 'R-22', 'R-454B'], 'R-410A')}</div>
+    <div class="form-row">${f('Install date', 'install_date', 'date')}${f('Service every (months) *', 'service_interval_months', 'number', '12', 'min="1" max="60" step="1" required')}</div>
+    ${datalist('brandList', BRANDS)}`,
+    async (d) => {
+      const { error } = await sb.from('units').insert({ ...d, unit_type: unitTypeFor(d.system_type), boat_id: boatId });
+      if (!error) toast('Unit added'); return error;
+    });
 }
 
-function unitOptions(selectedId) {
-  return enrichedUnits().sort((a, b) => (a.customer.name || '').localeCompare(b.customer.name || ''))
-    .map(u => `<option value="${u.id}" ${u.id === selectedId ? 'selected' : ''}>${esc(u.customer.name)} — ${esc(u.boat.name)} — ${esc(u.location || u.unit_type)}</option>`).join('');
+function unitOptions(selectedId, boatId) {
+  const list = enrichedUnits().filter(u => !boatId || u.boat_id === boatId)
+    .sort((a, b) => (a.customer.name || '').localeCompare(b.customer.name || '') || (a.boat.name || '').localeCompare(b.boat.name || ''));
+  return list.map(u => `<option value="${u.id}" ${u.id === selectedId ? 'selected' : ''}>${boatId ? '' : `${esc(u.customer.name)} — ${esc(u.boat.name)} — `}${esc(u.location || u.unit_type)} (${esc(unitLabel(u))})</option>`).join('');
 }
 
-function openServiceModal(unitId) {
+// ---------- invoice builder ----------
+function pricingFields(r = {}) {
+  return `<div class="price-box"><div class="section-label" id="priceTitle">Invoice</div>
+    <div class="form-row three">
+      ${f('Labor hours', 'labor_hours', 'number', r.labor_hours ?? 0.5, 'min="0" step="0.5"', 'First 0.5 hr included')}
+      ${f('Travel hours', 'travel_hours', 'number', r.travel_hours ?? 0, 'min="0" step="0.5"', '<span id="travelHint">Port-to-port</span>')}
+      ${f('Parts cost ($)', 'parts_cost', 'number', r.parts_cost ?? 0, 'min="0" step="0.01"')}
+    </div>
+    ${f('Parts used', 'parts', 'text', r.parts, 'placeholder="e.g. Run capacitor, strainer basket"')}
+    <table class="breakdown" id="breakdown"></table></div>`;
+}
+function breakdownRows(p) {
+  return `<tr><td>Service call (includes first 0.5 hr labor)</td><td class="num">${money2(RATES.serviceCall)}</td></tr>
+    <tr><td>Additional labor ${p.extraLabor ? `(${hrs(p.extraLabor)} @ $95 / half hr)` : ''}</td><td class="num">${money2(p.laborCharge)}</td></tr>
+    <tr><td>Port-to-port travel ${p.travel ? `(${hrs(p.travel)} @ $95 / half hr)` : ''}</td><td class="num">${money2(p.travelCharge)}</td></tr>
+    <tr><td>Parts</td><td class="num">${money2(p.parts)}</td></tr>
+    <tr><td>Subtotal</td><td class="num">${money2(p.subtotal)}</td></tr>
+    <tr><td>NJ sales tax (6.625%)</td><td class="num">${money2(p.tax)}</td></tr>
+    <tr class="total"><td>Total</td><td class="num">${money2(p.total)}</td></tr>`;
+}
+// Keeps travel input and live breakdown in sync with the selected unit's service area.
+function wirePricing(form, getUnitId) {
+  const update = () => {
+    const area = areaOfUnit(getUnitId());
+    const travel = form.elements.travel_hours;
+    travel.disabled = area === 'Local';
+    if (area === 'Local') travel.value = 0;
+    $('#travelHint').textContent = area === 'Local' ? 'Local area: no travel charge' : `${area} area: $95 / half hr`;
+    const p = priceJob({ labor_hours: form.elements.labor_hours.value, travel_hours: travel.value, parts_cost: form.elements.parts_cost.value }, area);
+    $('#breakdown').innerHTML = breakdownRows(p);
+  };
+  form.addEventListener('input', update); form.addEventListener('change', update); update();
+}
+function applyPricing(d) {
+  const area = areaOfUnit(d.unit_id);
+  const p = priceJob(d, area);
+  return { ...d, labor_hours: Number(d.labor_hours) || 0, travel_hours: p.travel ? Number(d.travel_hours) || 0 : 0, parts_cost: p.parts, subtotal: p.subtotal, tax: p.tax, total: p.total, cost: p.total };
+}
+
+// ---------- log service / book a job ----------
+// opts: { unitId, boatId, mode: 'log' | 'book', serviceType, date }
+function openServiceModal(opts = {}) {
   if (!state.units.length) { toast('Add a customer, boat, and unit first'); return; }
-  modal('Log service', `
-    <div class="field"><label>Unit *</label><select name="unit_id" required>${unitOptions(unitId)}</select></div>
-    <div class="form-row">${f('Date *', 'service_date', 'date', todayISO(), 'required')}
-      <div class="field"><label>Type</label><select name="service_type"><option>Maintenance</option><option>Repair</option><option>Install</option><option>Inspection</option></select></div></div>
-    <div class="form-row"><div class="field"><label>Status</label><select name="status"><option>Completed</option><option>Scheduled</option></select></div>${f('Tech', 'tech', 'text', 'Marc')}</div>
-    <div class="field"><label>Work done *</label><textarea name="work_done" required placeholder="e.g. Cleaned strainer, flushed condenser, checked charge"></textarea></div>
-    <div class="form-row">${f('Parts used', 'parts')}${f('Cost ($)', 'cost', 'number', '0', 'min="0" step="0.01"')}</div>`,
-    async (d) => { d.cost = d.cost ?? 0; const { error } = await sb.from('service_records').insert(d); if (!error) toast(d.status === 'Scheduled' ? 'Job scheduled' : 'Service logged'); return error; });
-}
-
-function openScheduleModal(unitId) {
-  const u = enrichedUnits().find(x => x.id === unitId);
-  if (!u) { toast('Unit not found'); return; }
-  modal(`Book service — ${esc(u.customer.name)}`, `
-    <p class="muted" style="margin-top:-8px">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)} · ${esc(unitLabel(u))}</p>
-    <div class="form-row">${f('Date *', 'service_date', 'date', addDays(todayISO(), 3), 'required')}${f('Tech', 'tech', 'text', 'Marc')}</div>
-    <div class="field"><label>Job</label><textarea name="work_done">Annual maintenance service</textarea></div>`,
-    async (d) => { const { error } = await sb.from('service_records').insert({ ...d, unit_id: unitId, service_type: 'Maintenance', status: 'Scheduled', cost: 0 }); if (!error) toast('Job booked'); return error; }, 'Book job');
+  const book = opts.mode === 'book';
+  const boatId = opts.boatId || null;
+  const unitId = opts.unitId || (boatId ? primaryUnit(boatId)?.id : null);
+  const lockedUnit = opts.unitId && !boatId ? enrichedUnits().find(u => u.id === opts.unitId) : null;
+  const boatCtx = boatId ? boatById(boatId) : lockedUnit?.boat;
+  const custCtx = boatCtx ? customerById(boatCtx.customer_id) : null;
+  const type = opts.serviceType || TUNEUP;
+  const date = opts.date || (book ? suggestedDate(type) : todayISO());
+  modal(book ? `Book job${custCtx ? ' — ' + esc(custCtx.name) : ''}` : 'Log service', `
+    ${custCtx ? `<p class="muted" style="margin-top:-8px">${esc(boatCtx.name)} · ${esc(boatCtx.marina)}${boatCtx.slip ? ' · Slip ' + esc(boatCtx.slip) : ''} · ${esc(custCtx.service_area || 'Local')} area</p>` : ''}
+    <div class="field"><label>Unit *</label><select name="unit_id" required>${unitOptions(unitId, boatId || lockedUnit?.boat_id)}</select></div>
+    <div class="form-row">${sel('Service type *', 'service_type', SERVICE_TYPES, type)}
+      ${book ? `<input type="hidden" name="status" value="Scheduled"><div></div>` : sel('Status', 'status', ['Completed', 'Scheduled'], 'Completed')}</div>
+    <div class="form-row">${f('Date *', 'service_date', 'date', date, 'required')}${f('Tech', 'tech', 'text', DEFAULT_TECH)}</div>
+    <div id="schedFields">
+      <div class="form-row">${f('Start time', 'start_time', 'time', '08:00', 'step="900"')}${sel('Slot length', 'duration_hours', [['2', '2 hours'], ['3', '3 hours'], ['4', '4 hours'], ['6', '6 hours'], ['8', 'Full day (8 hours)']], '4')}</div>
+      <div class="warn hidden" id="schedWarn"></div>
+    </div>
+    <div class="field"><label>Work ${book ? 'planned' : 'done'} *</label><textarea name="work_done" required placeholder="e.g. Cleaned strainer, flushed condenser, checked charge">${book ? esc(type) : ''}</textarea></div>
+    ${pricingFields()}`,
+    async (d) => {
+      const scheduled = d.status === 'Scheduled';
+      if (scheduled) d.duration_hours = Number(d.duration_hours) || 4; else { delete d.start_time; delete d.duration_hours; }
+      const row = applyPricing(d);
+      const { error } = await sb.from('service_records').insert(row);
+      if (error) return error;
+      toast(scheduled ? (isWeekend(d.service_date) ? `Job booked for ${fmtDay(d.service_date)} — outside service hours` : 'Job booked') : 'Service logged');
+    }, book ? 'Book job' : 'Save', { wide: true, onOpen: (form) => {
+      const statusEl = form.elements.status;
+      const sync = () => {
+        const scheduled = statusEl.value === 'Scheduled';
+        $('#schedFields').classList.toggle('hidden', !scheduled);
+        form.elements.start_time.disabled = !scheduled; form.elements.duration_hours.disabled = !scheduled;
+        $('#priceTitle').textContent = scheduled ? 'Estimate' : 'Invoice';
+        $('#msubmit').textContent = scheduled ? 'Book job' : 'Save';
+        const w = scheduled ? scheduleWarnings(form.elements.service_date.value, form.elements.start_time.value, form.elements.duration_hours.value) : [];
+        $('#schedWarn').innerHTML = w.map(x => '⚠️ ' + esc(x)).join('<br>'); $('#schedWarn').classList.toggle('hidden', !w.length);
+      };
+      form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+      wirePricing(form, () => form.elements.unit_id.value);
+    } });
 }
 
 function completeJob(recordId) {
   const r = state.records.find(x => x.id === recordId);
   if (!r) { toast('That job no longer exists'); return; }
-  modal('Complete job', `
-    ${f('Completed on *', 'service_date', 'date', todayISO(), 'required')}
+  const u = enrichedUnits().find(x => x.id === r.unit_id);
+  modal(`Complete job${u ? ' — ' + esc(u.customer.name) : ''}`, `
+    ${u ? `<p class="muted" style="margin-top:-8px">${esc(r.service_type)} · ${esc(u.boat.name)} · ${esc(u.location || u.unit_type)} (${esc(unitLabel(u))})</p>` : ''}
+    <input type="hidden" name="unit_id" value="${esc(r.unit_id)}">
+    <div class="form-row">${f('Completed on *', 'service_date', 'date', r.service_date <= todayISO() ? r.service_date : todayISO(), 'required')}${f('Tech', 'tech', 'text', r.tech || DEFAULT_TECH)}</div>
     <div class="field"><label>Work done *</label><textarea name="work_done" required>${esc(r.work_done)}</textarea></div>
-    <div class="form-row">${f('Parts used', 'parts', 'text', r.parts)}${f('Cost ($) *', 'cost', 'number', Number(r.cost) ? r.cost : '', 'min="0" step="0.01" required')}</div>`,
+    ${pricingFields(r)}`,
     async (d) => {
-      const { data: rows, error } = await sb.from('service_records').update({ ...d, cost: d.cost ?? 0, status: 'Completed' }).eq('id', recordId).select();
+      const row = applyPricing(d); delete row.unit_id;
+      const { data: rows, error } = await sb.from('service_records').update({ ...row, status: 'Completed' }).eq('id', recordId).select();
       if (error) return error;
       if (!rows || !rows.length) return 'Could not update this job (it may have been removed). Refresh and try again.';
-      const u = enrichedUnits().find(x => x.id === r.unit_id);
-      const next = u ? addMonths(d.service_date, Number(u.service_interval_months) || 12) : null;
-      toast(next ? `Job completed — next due ${fmtDate(next)}` : 'Job completed');
-    }, 'Mark complete');
+      const resets = r.service_type === SPRING || UNIT_RESET_TYPES.has(r.service_type);
+      const next = u && resets ? addMonths(d.service_date, Number(u.service_interval_months) || 12) : null;
+      toast(next ? `Job completed — next tune-up due ${fmtDate(next)}` : 'Job completed');
+    }, 'Mark complete', { wide: true, onOpen: (form) => wirePricing(form, () => r.unit_id), afterSave: () => openInvoice(recordId) });
+}
+
+// ---------- printable estimate / invoice ----------
+function openInvoice(recordId) {
+  const r = state.records.find(x => x.id === recordId);
+  if (!r) { toast('Record not found'); return; }
+  const u = enrichedUnits().find(x => x.id === r.unit_id) || { boat: {}, customer: {} };
+  const c = u.customer, b = u.boat;
+  const isEstimate = r.status !== 'Completed';
+  // Price from what was stored: travel_hours is saved as 0 for Local jobs, so any travel on the record is billable.
+  const p = priceJob(r, Number(r.travel_hours) > 0 ? 'North' : 'Local');
+  const number = 'NCC-' + String(r.id).slice(0, 8).toUpperCase();
+  $('#modalRoot').innerHTML = `<div class="modal-bg" id="mbg"><div class="modal wide"><div class="invoice">
+    <div class="inv-head"><div><div class="inv-biz">${BIZ}</div><div class="muted small">Marine A/C &amp; Refrigeration · Jersey Shore, NJ</div><div class="muted small">Service hours: Mon–Fri, 8am–5pm</div></div>
+      <div class="inv-doc"><div class="kind">${isEstimate ? 'ESTIMATE' : 'INVOICE'}</div><div class="small">${number}</div><div class="small">${isEstimate ? 'Scheduled' : 'Service date'}: ${fmtDate(r.service_date)}${isEstimate && timeWindow(r) ? ', ' + timeWindow(r) : ''}</div></div></div>
+    <div class="inv-parties">
+      <div><div class="k">Customer</div><b>${esc(c.name)}</b><div>${esc(c.phone)}</div><div>${esc(c.email)}</div><div class="muted">${esc(c.service_area || 'Local')} service area</div></div>
+      <div><div class="k">Vessel</div><b>${esc(b.name)}</b><div>${esc(b.make_model)}${b.length_ft ? ', ' + b.length_ft + ' ft' : ''}</div><div>${esc(b.marina)}${b.slip ? ' · Slip ' + esc(b.slip) : ''}</div>${b.captain_name ? `<div class="muted">Captain: ${esc(b.captain_name)}</div>` : ''}</div>
+      <div><div class="k">Equipment</div><b>${esc(u.location || u.unit_type)}</b><div>${esc(unitLabel(u))}</div><div class="muted">${esc(u.system_type || u.unit_type || '')}${u.btu ? ' · ' + Number(u.btu).toLocaleString() + ' BTU' : ''}</div></div>
+    </div>
+    <div style="margin-bottom:12px"><b>${esc(r.service_type)}</b>${r.tech ? ` <span class="muted">· Tech: ${esc(r.tech)}</span>` : ''}<div>${esc(r.work_done)}</div></div>
+    <table class="inv-lines"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>
+      <tr><td>Service call (includes first 0.5 hr labor)</td><td>${money2(RATES.serviceCall)}</td></tr>
+      <tr><td>Additional labor — ${hrs(p.extraLabor)} @ $95 per half hour <span class="muted">(${hrs(Number(r.labor_hours) || 0)} total on site)</span></td><td>${money2(p.laborCharge)}</td></tr>
+      <tr><td>${p.travel ? `Port-to-port travel — ${hrs(p.travel)} @ $95 per half hour` : 'Travel — Local service area, no charge'}</td><td>${money2(p.travelCharge)}</td></tr>
+      <tr><td>Parts${r.parts ? ' — ' + esc(r.parts) : ''}</td><td>${money2(p.parts)}</td></tr>
+      <tr class="sum"><td class="num">Subtotal</td><td>${money2(p.subtotal)}</td></tr>
+      <tr class="sum"><td class="num">NJ sales tax (6.625%)</td><td>${money2(p.tax)}</td></tr>
+      <tr class="grand"><td class="num">${isEstimate ? 'Estimated total' : 'Total due'}</td><td>${money2(p.total)}</td></tr>
+    </tbody></table>
+    <div class="inv-foot">${isEstimate ? 'Estimate based on the labor, travel and parts entered; the final invoice reflects actual time on the job. ' : 'Thank you for your business. '}Labor and travel are billed in half-hour increments.<br>${BIZ} · Powered by Helmsman</div>
+  </div>
+  <div class="modal-actions no-print" style="margin-top:16px"><button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="window.print()">🖨️ Print</button></div>
+  </div></div>`;
+  $('#mbg').addEventListener('click', e => { if (e.target.id === 'mbg') closeModal(); });
 }
 
 // ---------- nav ----------
