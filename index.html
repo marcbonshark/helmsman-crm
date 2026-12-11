@@ -101,6 +101,33 @@
   .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
   .num { text-align: right; white-space: nowrap; }
 
+  /* Schedule & timesheet */
+  .week-card { overflow-x: auto; }
+  .week-grid { display: grid; grid-template-columns: 56px repeat(5, minmax(150px, 1fr)); min-width: 820px; }
+  .wg-day { padding: 8px 10px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .wg-day b { color: var(--text); } .wg-day.today b, .wg-day.today span { color: var(--teal); }
+  .wg-times { position: relative; }
+  .wg-time { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .wg-time:first-child { transform: none; }
+  .wg-col { position: relative; border-left: 1px solid var(--line); }
+  .wg-col.today { background: #f0fbfa; }
+  .wg-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+  .job-block { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; position: absolute; text-align: left; border: none; border-left: 4px solid var(--teal); background: var(--teal-light); color: var(--navy); border-radius: 8px; padding: 6px 8px; overflow: hidden; font-size: 12px; line-height: 1.3; }
+  .job-block:hover { box-shadow: 0 4px 14px rgba(11,37,69,.18); z-index: 2; }
+  .job-block.done { background: #f1f5f9; border-left-color: #94a3b8; color: var(--muted); }
+  .job-block.outside { border-left-color: var(--amber); }
+  .jb-time { font-weight: 700; } .jb-cust { font-weight: 600; font-size: 13px; color: var(--text); } .job-block.done .jb-cust { color: var(--muted); }
+  .jb-meta, .jb-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .jb-type { font-weight: 600; }
+  .week-foot { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .legend { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .legend.sched { background: var(--teal); } .legend.done { background: #94a3b8; }
+  .month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .month-grid .label { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .month-grid .value { font-size: 24px; font-weight: 700; margin: 4px 0; }
+  .ts-total td { border-top: 2px solid var(--navy); background: #f8fafc; font-weight: 700; }
+  .ts-detail > td { background: #fbfdff; padding: 4px 10px 12px 28px; }
+  .ts-detail table td, .ts-detail table th { padding: 7px 8px; font-size: 13px; }
+
   /* Customer detail */
   .back { background: none; border: none; color: var(--teal); font-weight: 600; padding: 0; margin-bottom: 14px; }
   .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -166,7 +193,7 @@
     main { padding: 18px; } .kpis { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; }
     .info-grid { grid-template-columns: 1fr 1fr; } .search { width: 100%; }
     .history-item { grid-template-columns: 1fr 1fr; } .history-item .acts { justify-content: flex-start; }
-    .form-row.three { grid-template-columns: 1fr 1fr; } .inv-parties { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr; } .inv-parties { grid-template-columns: 1fr; } .month-grid { grid-template-columns: 1fr 1fr; }
   }
   @media print {
     body { background: #fff; }
@@ -225,6 +252,7 @@
     <button class="nav-btn" data-view="reminders">🔔 Reminders <span class="nav-badge hidden" id="dueBadge"></span></button>
     <button class="nav-btn" data-view="customers">👥 Customers</button>
     <button class="nav-btn" data-view="service">🔧 Service Log</button>
+    <button class="nav-btn" data-view="schedule">🗓 Schedule</button>
     <div class="nav-footer"><div id="userEmail"></div><button id="signOut">Sign out</button></div>
   </nav>
   <div class="content">
@@ -256,7 +284,7 @@ const MARINAS = ['Belmar Marina', 'Manasquan Inlet Marina', 'Brielle Yacht Basin
   'Atlantic Highlands Harbor', 'Keyport Marina', 'Barnegat Bay Marina', 'Cape May Harbor Marina'];
 const DEFAULT_TECH = 'Marc';
 
-const state = { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '' };
+const state = { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '', weekStart: null, scheduleTab: 'week', expandedTech: null };
 
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
@@ -405,7 +433,7 @@ function render() {
   const units = enrichedUnits();
   const dueCount = units.filter(u => u.status.diff <= 30 && !u.scheduled).length;
   const badge = $('#dueBadge'); badge.textContent = dueCount; badge.classList.toggle('hidden', !dueCount);
-  const views = { dashboard: renderDashboard, reminders: renderReminders, customers: state.customerId ? renderCustomerDetail : renderCustomers, service: renderService };
+  const views = { dashboard: renderDashboard, reminders: renderReminders, customers: state.customerId ? renderCustomerDetail : renderCustomers, service: renderService, schedule: renderSchedule };
   $('#main').innerHTML = views[state.view](units);
 }
 
@@ -640,6 +668,173 @@ function renderService(units) {
       ? `<button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Estimate</button><button class="btn btn-primary btn-sm" onclick="completeJob('${r.id}')">Complete</button>`
       : `<button class="btn btn-ghost btn-sm" onclick="openInvoice('${r.id}')">Invoice</button>`}</div></td></tr>`; }).join('')}
   </tbody></table>` : '<div class="empty">No records.</div>'}</div>`;
+}
+
+// ---------- schedule & timesheet ----------
+const DAY_START = 8, DAY_END = 17, HOUR_PX = 56; // service hours 8am–5pm
+const mondayOf = (iso) => { const d = dow(iso); return addDays(iso, d === 0 ? -6 : 1 - d); };
+const weekStart = () => state.weekStart || mondayOf(todayISO());
+const fmtShort = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const fmtHrs = (h) => (Math.round(Number(h) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const jobHours = (r) => (Number(r.labor_hours) || 0) + (Number(r.travel_hours) || 0);
+const jobsWord = (n) => `${n} job${n === 1 ? '' : 's'}`;
+const techOf = (r) => (r.tech || '').trim() || 'Unassigned';
+function shiftWeek(n) { state.weekStart = n === 0 ? mondayOf(todayISO()) : addDays(weekStart(), 7 * n); state.expandedTech = null; render(); }
+function setScheduleTab(t) { state.scheduleTab = t; render(); }
+function toggleTech(t) { state.expandedTech = state.expandedTech === t ? null : t; render(); }
+function weekRange(ws) { const we = addDays(ws, 6); return { ws, we, label: `${fmtShort(ws)} – ${fmtShort(addDays(ws, 4))}, ${addDays(ws, 4).slice(0, 4)}` }; }
+const inRange = (r, a, b) => r.service_date >= a && r.service_date <= b;
+
+function renderSchedule(units) {
+  const { ws, label } = weekRange(weekStart());
+  const isThisWeek = ws === mondayOf(todayISO());
+  const tab = state.scheduleTab || 'week';
+  return `
+  <div class="page-head"><div><h1>Schedule &amp; Timesheet</h1><div class="sub">Week of ${label} · Service hours Mon–Fri, 8am–5pm</div></div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" onclick="shiftWeek(-1)" aria-label="Previous week">‹ Prev</button>
+      <button class="btn ${isThisWeek ? 'btn-primary' : 'btn-ghost'}" onclick="shiftWeek(0)">This week</button>
+      <button class="btn btn-ghost" onclick="shiftWeek(1)" aria-label="Next week">Next ›</button>
+    </div></div>
+  <div class="tabs">
+    <button class="tab ${tab === 'week' ? 'active' : ''}" onclick="setScheduleTab('week')">🗓 Week</button>
+    <button class="tab ${tab === 'timesheet' ? 'active' : ''}" onclick="setScheduleTab('timesheet')">⏱ Timesheet</button>
+  </div>
+  ${tab === 'timesheet' ? renderTimesheet(units, ws) : renderWeekGrid(units, ws)}`;
+}
+
+// Lay out a day's jobs in side-by-side lanes when their slots overlap.
+function laneLayout(jobs) {
+  const items = jobs.map(r => { const s = timeToHours(r.start_time) ?? DAY_START; return { r, s, e: s + (Number(r.duration_hours) || 4) }; })
+    .sort((a, b) => a.s - b.s || b.e - a.e);
+  const lanes = [];
+  for (const it of items) { let i = lanes.findIndex(end => end <= it.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = it.e; it.lane = i; }
+  for (const it of items) it.lanes = Math.max(1, ...items.filter(o => o.s < it.e && it.s < o.e).map(o => o.lane + 1));
+  return items;
+}
+function renderWeekGrid(units, ws) {
+  const days = [0, 1, 2, 3, 4].map(i => addDays(ws, i));
+  const today = todayISO();
+  const weekJobs = state.records.filter(r => inRange(r, ws, addDays(ws, 6)));
+  const scheduled = weekJobs.filter(r => r.status === 'Scheduled');
+  const done = weekJobs.filter(r => r.status === 'Completed');
+  const weekend = weekJobs.filter(r => isWeekend(r.service_date));
+  const hours = []; for (let h = DAY_START; h <= DAY_END; h++) hours.push(h);
+  const block = (it) => {
+    const r = it.r, u = units.find(x => x.id === r.unit_id) || { customer: {}, boat: {} };
+    const top = (Math.max(it.s, DAY_START) - DAY_START) * HOUR_PX;
+    const height = Math.max(28, (Math.min(it.e, DAY_END) - Math.max(it.s, DAY_START)) * HOUR_PX - 3);
+    const outside = it.s < DAY_START || it.e > DAY_END;
+    const w = 100 / it.lanes;
+    return `<button class="job-block ${r.status === 'Completed' ? 'done' : ''} ${outside ? 'outside' : ''}" style="top:${top}px;height:${height}px;left:calc(${it.lane * w}% + 2px);width:calc(${w}% - 4px)" onclick="openJobActions('${r.id}')" title="${esc(r.service_type)} — ${esc(u.customer.name)}">
+      <div class="jb-time">${timeWindow(r) || 'No time set'}${r.status === 'Completed' ? ' · Done' : ''}${outside ? ' ⚠️' : ''}</div>
+      <div class="jb-cust">${esc(u.customer.name)}</div>
+      <div class="jb-meta">${esc(u.boat.name)} · ${esc(u.boat.marina)}</div>
+      <div class="jb-type">${esc(r.service_type)}</div></button>`;
+  };
+  return `
+  <div class="card week-card">
+    <div class="week-grid" style="--hour:${HOUR_PX}px">
+      <div class="wg-corner"></div>
+      ${days.map(d => `<div class="wg-day ${d === today ? 'today' : ''}"><b>${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' })}</b> <span>${fmtShort(d)}</span></div>`).join('')}
+      <div class="wg-times">${hours.map(h => `<div class="wg-time" style="top:${(h - DAY_START) * HOUR_PX}px">${fmtHour(h).replace(':00', '')}</div>`).join('')}</div>
+      ${days.map(d => `<div class="wg-col ${d === today ? 'today' : ''}" style="height:${(DAY_END - DAY_START) * HOUR_PX}px">
+        ${hours.slice(1, -1).map(h => `<div class="wg-line" style="top:${(h - DAY_START) * HOUR_PX}px"></div>`).join('')}
+        ${laneLayout(weekJobs.filter(r => r.service_date === d)).map(block).join('')}</div>`).join('')}
+    </div>
+    <div class="week-foot muted small">
+      <span><span class="legend sched"></span>Scheduled (${scheduled.length})</span>
+      <span><span class="legend done"></span>Completed (${done.length})</span>
+      <span>Click a job for its estimate, invoice, or to complete it.</span>
+    </div>
+    ${weekend.length ? `<div class="warn" style="margin:12px 0 0">⚠️ Weekend jobs this week (outside service hours): ${weekend.map(r => { const u = units.find(x => x.id === r.unit_id) || { customer: {} }; return `<a href="#" onclick="openJobActions('${r.id}');return false">${fmtDay(r.service_date)} ${fmtShort(r.service_date)} — ${esc(u.customer.name)}</a>`; }).join(', ')}</div>` : ''}
+    ${!weekJobs.length ? '<div class="empty" style="padding-bottom:6px">No jobs this week.</div>' : ''}
+  </div>`;
+}
+function openJobActions(recordId) {
+  const r = state.records.find(x => x.id === recordId); if (!r) return;
+  const u = enrichedUnits().find(x => x.id === r.unit_id) || { customer: {}, boat: {} };
+  const b = u.boat;
+  $('#modalRoot').innerHTML = `<div class="modal-bg" id="mbg"><div class="modal"><h2>${esc(r.service_type)}</h2>
+    <p style="margin-top:-8px"><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${esc(r.status)}</span>${isWeekend(r.service_date) ? ' <span class="pill amber">Weekend</span>' : ''}</p>
+    <div class="info-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div><div class="k">When</div><div class="v">${fmtDay(r.service_date)}, ${fmtDate(r.service_date)}</div><div class="muted small">${timeWindow(r)}</div></div>
+      <div><div class="k">Customer</div><div class="v">${esc(u.customer.name)}</div><div class="muted small">${telLink(u.customer.phone)}</div></div>
+      <div><div class="k">Boat</div><div class="v">${esc(b.name)}</div><div class="muted small">${esc(b.marina)}${b.slip ? ' · Slip ' + esc(b.slip) : ''}</div></div>
+      <div><div class="k">Unit</div><div class="v">${esc(u.location || u.unit_type)}</div><div class="muted small">${esc(unitLabel(u))}</div></div>
+      <div><div class="k">Tech</div><div class="v">${esc(r.tech) || '—'}</div></div>
+      <div><div class="k">${r.status === 'Completed' ? 'Total' : 'Estimate'}</div><div class="v">${money2(recTotal(r))}</div></div>
+    </div>
+    ${b.key_location ? `<p class="muted small">🔑 ${esc(b.key_location)}</p>` : ''}
+    <p>${esc(r.work_done)}</p>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      <button class="btn btn-ghost" onclick="openCustomer('${u.customer.id}');closeModal()">Open customer</button>
+      ${r.status === 'Scheduled'
+        ? `<button class="btn btn-ghost" onclick="openInvoice('${r.id}')">Estimate</button><button class="btn btn-primary" onclick="completeJob('${r.id}')">Complete</button>`
+        : `<button class="btn btn-primary" onclick="openInvoice('${r.id}')">Invoice</button>`}</div>
+  </div></div>`;
+  $('#mbg').addEventListener('click', e => { if (e.target.id === 'mbg') closeModal(); });
+}
+
+// Completed jobs grouped by tech for a date range. Billable = total before tax (subtotal).
+function timesheetRows(from, to) {
+  const jobs = state.records.filter(r => r.status === 'Completed' && inRange(r, from, to))
+    .sort((a, b) => a.service_date.localeCompare(b.service_date));
+  const byTech = {};
+  for (const r of jobs) (byTech[techOf(r)] ||= []).push(r);
+  const sum = (list) => ({ labor: list.reduce((s, r) => s + (Number(r.labor_hours) || 0), 0), travel: list.reduce((s, r) => s + (Number(r.travel_hours) || 0), 0),
+    jobs: list.length, billable: r2(list.reduce((s, r) => s + recSubtotal(r), 0)), tax: r2(list.reduce((s, r) => s + Number(r.tax || 0), 0)), total: r2(list.reduce((s, r) => s + recTotal(r), 0)) });
+  const techs = Object.keys(byTech).sort().map(t => ({ tech: t, list: byTech[t], ...sum(byTech[t]) }));
+  return { techs, totals: sum(jobs), jobs };
+}
+function monthStats(prefix) {
+  const list = state.records.filter(r => r.status === 'Completed' && r.service_date.startsWith(prefix));
+  return { hours: list.reduce((s, r) => s + jobHours(r), 0), billable: r2(list.reduce((s, r) => s + recSubtotal(r), 0)), jobs: list.length };
+}
+function renderTimesheet(units, ws) {
+  const we = addDays(ws, 6);
+  const { techs, totals } = timesheetRows(ws, we);
+  const t = todayISO(); const cur = t.slice(0, 7);
+  const prevD = new Date(Number(t.slice(0, 4)), Number(t.slice(5, 7)) - 2, 1); const prev = `${prevD.getFullYear()}-${pad(prevD.getMonth() + 1)}`;
+  const mc = monthStats(cur), mp = monthStats(prev);
+  const monthName = (p) => new Date(p + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const delta = (a, b, fmt) => { if (!b) return a ? '<span class="pill green">new</span>' : '<span class="pill gray">—</span>'; const pct = Math.round((a - b) / b * 100); return `<span class="pill ${pct >= 0 ? 'green' : 'red'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span> <span class="muted small">vs ${fmt(b)}</span>`; };
+  const row = (x, cls = '') => `<td class="num">${fmtHrs(x.labor)}</td><td class="num">${fmtHrs(x.travel)}</td><td class="num"><b>${fmtHrs(x.labor + x.travel)}</b></td><td class="num">${x.jobs}</td><td class="num ${cls}">${money2(x.billable)}</td>`;
+  return `
+  <div class="card month-card" style="margin-bottom:18px"><h3>Month summary</h3>
+    <div class="month-grid">
+      <div><div class="label">${monthName(cur)} · hours</div><div class="value">${fmtHrs(mc.hours)}</div><div>${delta(mc.hours, mp.hours, v => fmtHrs(v) + ' hrs')}</div><div class="muted small">${jobsWord(mc.jobs)} completed so far</div></div>
+      <div><div class="label">${monthName(cur)} · billable</div><div class="value">${money2(mc.billable)}</div><div>${delta(mc.billable, mp.billable, money2)}</div></div>
+      <div><div class="label">${monthName(prev)} · hours</div><div class="value muted">${fmtHrs(mp.hours)}</div><div class="muted small">${jobsWord(mp.jobs)} completed</div></div>
+      <div><div class="label">${monthName(prev)} · billable</div><div class="value muted">${money2(mp.billable)}</div></div>
+    </div><div class="muted small" style="margin-top:10px">Hours = labor + travel on completed jobs. Billable = job totals before NJ sales tax.</div></div>
+  <div class="card"><h3>Timesheet · week of ${weekRange(ws).label} <button class="btn btn-ghost btn-sm" onclick="exportTimesheet()" ${totals.jobs ? '' : 'disabled'}>⬇ Export CSV</button></h3>
+    ${techs.length ? `<table class="ts-table"><thead><tr><th>Tech</th><th class="num">Labor hrs</th><th class="num">Travel hrs</th><th class="num">Total hrs</th><th class="num">Jobs completed</th><th class="num">Billable (pre-tax)</th></tr></thead><tbody>
+      ${techs.map(x => `<tr class="clickable ts-tech" data-tech="${esc(x.tech)}" onclick="toggleTech(this.dataset.tech)"><td><b>${state.expandedTech === x.tech ? '▾' : '▸'} ${esc(x.tech)}</b></td>${row(x)}</tr>
+        ${state.expandedTech === x.tech ? `<tr class="ts-detail"><td colspan="6"><table><thead><tr><th>Date</th><th>Customer / boat</th><th>Service</th><th class="num">Labor</th><th class="num">Travel</th><th class="num">Billable</th><th></th></tr></thead><tbody>
+          ${x.list.map(r => { const u = units.find(y => y.id === r.unit_id) || { customer: {}, boat: {} }; return `<tr><td>${fmtDay(r.service_date).slice(0, 3)} ${fmtShort(r.service_date)}</td><td>${esc(u.customer.name)}<div class="muted small">${esc(u.boat.name)} · ${esc(u.boat.marina)}</div></td><td>${esc(r.service_type)}</td><td class="num">${fmtHrs(r.labor_hours || 0)}</td><td class="num">${fmtHrs(r.travel_hours || 0)}</td><td class="num">${money2(recSubtotal(r))}</td><td class="num"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openInvoice('${r.id}')">Invoice</button></td></tr>`; }).join('')}
+        </tbody></table></td></tr>` : ''}`).join('')}
+      <tr class="ts-total"><td><b>Week total</b></td>${row(totals)}</tr>
+    </tbody></table>` : `<div class="empty">No completed jobs this week.${state.records.some(r => r.status === 'Scheduled' && inRange(r, ws, we)) ? ' Jobs scheduled this week show up here once they\'re completed.' : ''}</div>`}
+  </div>`;
+}
+function exportTimesheet() {
+  const ws = weekStart(), we = addDays(ws, 6);
+  const { techs, totals } = timesheetRows(ws, we);
+  const units = enrichedUnits();
+  const q = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const n2 = (v) => (Math.round(Number(v) * 100) / 100).toFixed(2);
+  const lines = [[`${BIZ} timesheet`, `Week of ${ws} to ${we}`], [],
+    ['Tech', 'Date', 'Customer', 'Boat', 'Marina', 'Service type', 'Labor hrs', 'Travel hrs', 'Total hrs', 'Billable (pre-tax)', 'NJ tax', 'Total']];
+  for (const x of techs) {
+    for (const r of x.list) { const u = units.find(y => y.id === r.unit_id) || { customer: {}, boat: {} };
+      lines.push([x.tech, r.service_date, u.customer.name, u.boat.name, u.boat.marina, r.service_type, n2(r.labor_hours || 0), n2(r.travel_hours || 0), n2(jobHours(r)), n2(recSubtotal(r)), n2(r.tax || 0), n2(recTotal(r))]); }
+    lines.push([`${x.tech} subtotal`, '', '', '', '', jobsWord(x.jobs), n2(x.labor), n2(x.travel), n2(x.labor + x.travel), n2(x.billable), n2(x.tax), n2(x.total)]);
+  }
+  lines.push(['Week total', '', '', '', '', jobsWord(totals.jobs), n2(totals.labor), n2(totals.travel), n2(totals.labor + totals.travel), n2(totals.billable), n2(totals.tax), n2(totals.total)]);
+  const blob = new Blob([lines.map(l => l.map(q).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ncc-timesheet-${ws}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
 
 // ---------- modals ----------
@@ -923,7 +1118,7 @@ $('#signOut').addEventListener('click', async () => {
 async function showApp(session) {
   if (!session) {
     closeModal();
-    Object.assign(state, { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '' });
+    Object.assign(state, { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '', weekStart: null, scheduleTab: 'week', expandedTech: null });
     $('#authPassword').value = '';
     $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return;
   }
