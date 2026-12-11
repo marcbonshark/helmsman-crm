@@ -338,7 +338,7 @@ const unitTypeFor = (s) => ({ 'Self-contained': 'AC', 'Split': 'AC', 'Ice maker'
 const BRANDS = ['Dometic', 'Cruisair', 'Marine Air', 'Eskimo Ice', 'Webasto', 'Isotherm'];
 const MARINAS = ['Belmar Marina', 'Manasquan Inlet Marina', 'Brielle Yacht Basin', 'Point Pleasant Harbor', 'Forked River Marina',
   'Atlantic Highlands Harbor', 'Keyport Marina', 'Barnegat Bay Marina', 'Cape May Harbor Marina'];
-const DEFAULT_TECH = 'Marc';
+const DEFAULT_TECH = 'Ryan Kowalski';
 
 const state = { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '', weekStart: null, scheduleTab: 'week', expandedTech: null };
 
@@ -1020,6 +1020,12 @@ function applyPricing(d) {
   return { ...d, labor_hours: Number(d.labor_hours) || 0, travel_hours: p.travel ? Number(d.travel_hours) || 0 : 0, parts_cost: p.parts, subtotal: p.subtotal, tax: p.tax, total: p.total, cost: p.total };
 }
 
+// An existing Scheduled job of the same service type on the same unit (to warn before double-booking).
+function duplicateBooking(unitId, serviceType, exceptId) {
+  return state.records.filter(r => r.unit_id === unitId && r.service_type === serviceType && r.status === 'Scheduled' && r.id !== exceptId)
+    .sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
+}
+
 // ---------- log service / book a job ----------
 // opts: { unitId, boatId, mode: 'log' | 'book', serviceType, date }
 function openServiceModal(opts = {}) {
@@ -1060,6 +1066,8 @@ function openServiceModal(opts = {}) {
         $('#priceTitle').textContent = scheduled ? 'Estimate' : 'Invoice';
         $('#msubmit').textContent = scheduled ? 'Book job' : 'Save';
         const w = scheduled ? scheduleWarnings(form.elements.service_date.value, form.elements.start_time.value, form.elements.duration_hours.value) : [];
+        const dupe = scheduled && duplicateBooking(form.elements.unit_id.value, form.elements.service_type.value);
+        if (dupe) w.unshift(`This unit already has a scheduled ${dupe.service_type} on ${fmtDay(dupe.service_date).slice(0, 3)}, ${fmtDate(dupe.service_date)}.`);
         $('#schedWarn').innerHTML = w.map(x => '⚠️ ' + esc(x)).join('<br>'); $('#schedWarn').classList.toggle('hidden', !w.length);
       };
       form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
@@ -1131,7 +1139,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 // ---------- Helmsman AI (Supabase Edge Function "assistant" → Google Gemini) ----------
 // The function only reads data and returns proposals; this panel saves a booking/log only when the user presses Confirm.
 const AI_PROMPTS = ["Who's overdue for a tune-up?", "Who hasn't booked spring commissioning?", 'Estimate a tune-up in Cape May with 2 hrs labor and $60 parts',
-  'How many hours did Marc work this week?', 'Book a tune-up for Bella Vita next Tuesday'];
+  'How many hours did Danielle Ferraro work this week?', 'Book a tune-up for Bella Vita next Tuesday'];
 const ai = { open: false, busy: false, msgs: [], model: null };
 
 function toggleAI(open = !ai.open) {
@@ -1155,10 +1163,13 @@ function aiFormat(text) {
   flush(); return out.join('');
 }
 
-function aiMoneyRows(e) {
+function aiMoneyRows(e, laborHours) {
+  // Show labor exactly as entered; the first 0.5 hr is covered by the service call.
+  const labor = Number(laborHours ?? e.labor_hours);
+  const laborLabel = isNaN(labor) ? `Extra labor · ${hrs(e.extra_labor_hours)}` : `Labor · ${hrs(labor)} (${hrs(e.extra_labor_hours)} billed after the included 0.5 hr)`;
   return `<div class="money">
     <span>Service call (incl. first 0.5 hr)</span><span>${money2(e.service_call)}</span>
-    <span>Extra labor · ${hrs(e.extra_labor_hours)}</span><span>${money2(e.labor_charge)}</span>
+    <span>${laborLabel}</span><span>${money2(e.labor_charge)}</span>
     <span>${e.travel_hours_billed ? `Travel · ${hrs(e.travel_hours_billed)}` : 'Travel (Local, no charge)'}</span><span>${money2(e.travel_charge)}</span>
     <span>Parts</span><span>${money2(e.parts)}</span>
     <span>Subtotal</span><span>${money2(e.subtotal)}</span>
@@ -1197,7 +1208,7 @@ function aiCard(a, mi, ai_) {
         <span class="k">${book ? 'When' : 'Date'}</span><span>${esc(d.date_label)}${d.time ? ' · ' + esc(d.time) : ''}</span>
         <span class="k">Service</span><span>${esc(d.service_type)} · ${esc(d.tech)}</span>
       </div>
-      ${aiMoneyRows(d.estimate)}${warns}${notes}${a.errorMsg ? `<div class="warn">${esc(a.errorMsg)}</div>` : ''}${acts}</div>`;
+      ${aiMoneyRows(d.estimate, a.record?.labor_hours)}${warns}${notes}${a.errorMsg ? `<div class="warn">${esc(a.errorMsg)}</div>` : ''}${acts}</div>`;
   }
   return '';
 }

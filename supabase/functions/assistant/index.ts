@@ -33,7 +33,7 @@ const AREA_TOWNS: Record<string, string[]> = {
   North: ["atlantic highlands", "keyport"],
   South: ["barnegat", "cape may"],
 };
-const DEFAULT_TECH = "Marc";
+const DEFAULT_TECH = "Ryan Kowalski";
 const DAY_START = 8, DAY_END = 17;
 
 const r2 = (n: number) => Math.round(Number((Number(n) * 100).toFixed(6))) / 100;
@@ -79,7 +79,7 @@ function seasonYears(today: string) { const y = Number(today.slice(0, 4)), m = N
 
 // ---------------- shop data ----------------
 type Row = Record<string, any>;
-type Shop = { customers: Row[]; boats: Row[]; units: Row[]; records: Row[]; today: string };
+type Shop = { customers: Row[]; boats: Row[]; units: Row[]; records: Row[]; today: string; userText?: string };
 
 async function loadShop(sb: SupabaseClient, today: string): Promise<Shop> {
   const [c, b, u, r] = await Promise.all([
@@ -159,9 +159,9 @@ function typicalTravel(shop: Shop, marina: string | null, area: string) {
   const C = ctx(shop);
   const done = shop.records.filter((r) => r.status === "Completed" && Number(r.travel_hours) > 0);
   const atMarina = marina ? done.filter((r) => C.boat(C.unit(r.unit_id).boat_id).marina === marina).map((r) => Number(r.travel_hours)) : [];
-  if (atMarina.length) return { hours: median(atMarina)!, basis: `median of ${atMarina.length} past job(s) at ${marina}` };
+  if (atMarina.length) return { hours: median(atMarina)!, basis: `median of ${atMarina.length} past job(s) at ${marina}`, place: marina! };
   const inArea = done.filter((r) => C.areaOfBoat(C.boat(C.unit(r.unit_id).boat_id)) === area).map((r) => Number(r.travel_hours));
-  if (inArea.length) return { hours: median(inArea)!, basis: `median of ${inArea.length} past ${area}-area job(s)` };
+  if (inArea.length) return { hours: median(inArea)!, basis: `median of ${inArea.length} past ${area}-area job(s)`, place: `${area}-area jobs` };
   return null;
 }
 function typicalLabor(shop: Shop, serviceType: string) {
@@ -196,6 +196,16 @@ const pickType = (s: unknown) => {
   return null;
 };
 
+// Only trust travel / labor numbers the user actually gave; the model must not fill them in itself.
+const userGave = (shop: Shop, kind: "travel" | "labor") => {
+  const t = shop.userText || "";
+  return kind === "travel" ? /travel|drive|driving|run (up|down|over)|port[- ]to[- ]port|trip/i.test(t)
+    : /labou?r|on[- ]site|\d\s*(hrs?|hours?)\b/i.test(t);
+};
+const hrsTxt = (h: number) => `${h} hr${h === 1 ? "" : "s"}`;
+const travelNote = (h: number, place: string) => `I used ${hrsTxt(h)} travel — the usual for ${place}. Tell me if it's different.`;
+const laborNote = (h: number, type: string, basis: boolean) => basis ? `I used ${hrsTxt(h)} labor — typical for ${type} jobs. Tell me if it's different.` : `I used ${hrsTxt(h)} labor (the service-call minimum). Tell me if it's different.`;
+
 // ---------------- tools ----------------
 const S = (type: string, description?: string, extra: Record<string, unknown> = {}) => ({ type, ...(description ? { description } : {}), ...extra });
 const TOOL_DECLS = [
@@ -223,9 +233,9 @@ const TOOL_DECLS = [
   { name: "estimate_job", description: "Price a job with NCC's rates. Always use this for any price; never do the math yourself. If travel hours aren't given for a North/South job, it uses the shop's typical travel for that marina/area and says so.",
     parameters: S("OBJECT", undefined, { properties: {
       service_type: S("STRING", "", { enum: SERVICE_TYPES }),
-      labor_hours: S("NUMBER", "Total labor hours on site (first 0.5 hr is included in the service call)"),
+      labor_hours: S("NUMBER", "Total labor hours on site, exactly as the user said (first 0.5 hr is included in the service call). Omit if the user didn't give it."),
       parts_cost: S("NUMBER", "Parts at cost, dollars"),
-      travel_hours: S("NUMBER", "Port-to-port travel hours (North/South only)"),
+      travel_hours: S("NUMBER", "Port-to-port travel hours, only if the user said them (North/South only). Omit otherwise; the tool uses the usual travel for that marina."),
       location: S("STRING", "Town, marina, or service area (Local/North/South)"),
       customer_or_boat: S("STRING", "Customer or boat name, if the job is for a known boat"),
     }, required: ["service_type"] }) },
@@ -241,15 +251,15 @@ const TOOL_DECLS = [
       date: S("STRING", "YYYY-MM-DD (resolve relative dates first)"),
       start_time: S("STRING", "Optional HH:MM, 24h"),
       duration_hours: S("NUMBER", "Optional slot length, default 4"),
-      labor_hours: S("NUMBER", "Optional planned labor hours"), travel_hours: S("NUMBER", "Optional travel hours"), parts_cost: S("NUMBER", "Optional parts cost"),
-      tech: S("STRING", "Optional, default Marc"), notes: S("STRING", "Optional work planned"),
+      labor_hours: S("NUMBER", "Optional planned labor hours, only if the user said them"), travel_hours: S("NUMBER", "Optional travel hours, only if the user said them"), parts_cost: S("NUMBER", "Optional parts cost"),
+      tech: S("STRING", `Optional, default ${DEFAULT_TECH}`), notes: S("STRING", "Optional work planned"),
     }, required: ["customer_or_boat", "service_type", "date"] }) },
   { name: "propose_service_log", description: "Prepare (never save) a completed-service record. If the unit has a matching scheduled job it proposes completing that job. The user must press Confirm in the app.",
     parameters: S("OBJECT", undefined, { properties: {
       customer_or_boat: S("STRING", "Customer or boat name"), unit: S("STRING", "Optional unit"),
       service_type: S("STRING", "", { enum: SERVICE_TYPES }), date: S("STRING", "YYYY-MM-DD, default today"),
       work_done: S("STRING", "What was done"), labor_hours: S("NUMBER", "Labor hours on site"), travel_hours: S("NUMBER", "Travel hours"),
-      parts_cost: S("NUMBER", "Parts at cost"), parts: S("STRING", "Parts description"), tech: S("STRING", "Optional, default Marc"),
+      parts_cost: S("NUMBER", "Parts at cost"), parts: S("STRING", "Parts description"), tech: S("STRING", `Optional, default ${DEFAULT_TECH}`),
     }, required: ["customer_or_boat", "service_type", "work_done", "labor_hours"] }) },
 ];
 
@@ -399,25 +409,26 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
       }
       if (!area) return { result: { error: "Need a location, service area, or boat to know whether travel applies. Ask the user." } };
       const assumptions: string[] = [];
-      let labor = args.labor_hours;
-      if (labor == null) { const tl = typicalLabor(shop, type); labor = tl?.hours ?? RATES.includedHours; assumptions.push(tl ? `Labor ${labor} hr (${tl.basis}).` : `Labor ${labor} hr (no history; service call minimum).`); }
-      let travel = area === "Local" ? 0 : args.travel_hours;
+      const say: string[] = [];
+      let labor = args.labor_hours != null && userGave(shop, "labor") ? Number(args.labor_hours) : null;
+      if (labor == null) { const tl = typicalLabor(shop, type); labor = tl?.hours ?? RATES.includedHours; const n = laborNote(labor, type, !!tl); say.push(n); assumptions.push(n + (tl ? ` (${tl.basis})` : "")); }
+      let travel = area === "Local" ? 0 : (args.travel_hours != null && userGave(shop, "travel") ? Number(args.travel_hours) : null);
       if (area !== "Local" && travel == null) {
         const tt = typicalTravel(shop, marina, area);
         if (!tt) return { result: { error: `No travel history for ${marina || area}. Ask the user how many port-to-port travel hours.` } };
-        travel = tt.hours; assumptions.push(`Travel ${travel} hr port-to-port (${tt.basis}).`);
+        travel = tt.hours; const n = travelNote(travel, tt.place); say.push(n); assumptions.push(`${n} (${tt.basis})`);
       }
       if (area === "Local") assumptions.push("Local area: no travel charge.");
       const p = priceJob({ labor_hours: labor, travel_hours: travel, parts_cost: args.parts_cost }, area);
       const est = { service_type: type, customer, boat: boatName, marina: marina || undefined, service_area: area,
         labor_hours: Number(labor), travel_hours: area === "Local" ? 0 : Number(travel), parts_cost: p.parts, ...p, assumptions };
-      return { result: est, action: { type: "estimate", ...est } };
+      return { result: { ...est, say_to_user: say }, action: { type: "estimate", ...est } };
     }
 
     case "timesheet_summary": {
       if (!isISO(args.date_from) || !isISO(args.date_to)) return { result: { error: "date_from and date_to must be YYYY-MM-DD" } };
       const jobs = shop.records.filter((r) => r.status === "Completed" && r.service_date >= args.date_from && r.service_date <= args.date_to
-        && (!args.tech || norm(r.tech || "Unassigned") === norm(args.tech))).sort((a, z) => a.service_date.localeCompare(z.service_date));
+        && (!args.tech || norm(r.tech || "Unassigned") === norm(args.tech) || norm(r.tech).split(" ")[0] === norm(args.tech) || norm(r.tech).includes(norm(args.tech)))).sort((a, z) => a.service_date.localeCompare(z.service_date));
       const sum = (l: Row[]) => {
         const labor = l.reduce((s, r) => s + (Number(r.labor_hours) || 0), 0), travel = l.reduce((s, r) => s + (Number(r.travel_hours) || 0), 0);
         return { labor_hours: labor, travel_hours: travel, total_hours: labor + travel, jobs_completed: l.length,
@@ -451,10 +462,16 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
       if (isLog && date > today) return { result: { error: `${date} is in the future; a service log is for work already done. Use propose_booking instead.` } };
       if (isWeekend(date)) warnings.push(`${fmtDate(date)} is a ${["Sunday", "", "", "", "", "", "Saturday"][dow(date)]} — outside NCC service hours (Mon–Fri, 8am–5pm).`);
 
-      let labor = args.labor_hours, travel = args.travel_hours;
-      if (labor == null) { const tl = typicalLabor(shop, type); labor = tl?.hours ?? RATES.includedHours; assumptions.push(tl ? `Labor ${labor} hr (${tl.basis}).` : `Labor ${labor} hr (service call minimum).`); }
+      const say: string[] = [];
+      let labor = args.labor_hours != null && userGave(shop, "labor") ? Number(args.labor_hours) : null;
+      let travel = args.travel_hours != null && userGave(shop, "travel") ? Number(args.travel_hours) : null;
+      if (labor == null) { const tl = typicalLabor(shop, type); labor = tl?.hours ?? RATES.includedHours; const n = laborNote(labor, type, !!tl); say.push(n); assumptions.push(n + (tl ? ` (${tl.basis})` : "")); }
       if (area === "Local") travel = 0;
-      else if (travel == null) { const tt = typicalTravel(shop, b.marina, area); travel = tt?.hours ?? 0; assumptions.push(tt ? `Travel ${travel} hr (${tt.basis}).` : `No travel history for ${b.marina}; travel set to 0 — adjust after confirming.`); }
+      else if (travel == null) {
+        const tt = typicalTravel(shop, b.marina, area); travel = tt?.hours ?? 0;
+        const n = tt ? travelNote(travel, tt.place) : `No travel history for ${b.marina}, so travel is 0 for now. Tell me the port-to-port hours.`;
+        say.push(n); assumptions.push(tt ? `${n} (${tt.basis})` : n);
+      }
       const price = priceJob({ labor_hours: labor, travel_hours: travel, parts_cost: args.parts_cost }, area);
 
       const record: Row = { unit_id: u.id, service_type: type, service_date: date, tech: String(args.tech || DEFAULT_TECH),
@@ -479,7 +496,7 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
         const clash = overlaps(start);
         if (clash.length) warnings.push(`Overlaps ${clash.map((r) => { const v = C.recView(r); return `${v.customer} (${v.time})`; }).join(", ")}.`);
         const dupe = shop.records.find((r) => r.unit_id === u.id && r.status === "Scheduled" && r.service_type === type);
-        if (dupe) warnings.push(`This unit already has a ${type} scheduled on ${fmtDate(dupe.service_date)}.`);
+        if (dupe) warnings.unshift(`This unit already has a scheduled ${type} on ${fmtDate(dupe.service_date)}.`);
         record.start_time = `${pad(Math.floor(start))}:${pad(Math.round((start % 1) * 60))}`;
         record.duration_hours = dur;
       } else {
@@ -493,7 +510,8 @@ function runTool(name: string, args: Row, shop: Shop): ToolOut {
         date, date_label: fmtDate(date), time: !isLog && s != null ? `${fmtHour(s)}–${fmtHour(s + record.duration_hours)}` : undefined,
         service_type: type, tech: record.tech, work: record.work_done, estimate: price };
       const action = { type: isLog ? "service_log" : "booking", record, completes_record_id: completes?.id || null, display, warnings, assumptions };
-      return { result: { proposal: { ...display, warnings, assumptions }, note: "Shown to the user as a confirmation card. NOT saved until they press Confirm." }, action };
+      return { result: { proposal: { ...display, warnings, assumptions }, warnings_to_mention_first: warnings, say_to_user: say,
+        note: "Shown to the user as a confirmation card. NOT saved until they press Confirm." }, action };
     }
   }
   return { result: { error: `Unknown tool ${name}` } };
@@ -571,7 +589,10 @@ Rules:
 - To book or log work, call propose_booking / propose_service_log. They do NOT save: the user confirms on a card. Say "Confirm below to book it" — never claim it's booked or saved.
 - You cannot send messages; draft_message makes a draft the user sends themselves.
 - If a name matches several boats or nothing, ask a short follow-up question.
-- Keep answers short: a sentence or two, or a compact bulleted list (max ~8 items, then say how many more). Use $ with cents for money. No tables. Mention assumptions the tools report (e.g. typical travel).`;
+- Keep answers short: a sentence or two, or a compact bulleted list (max ~8 items, then say how many more). Use $ with cents for money. No tables. Mention assumptions the tools report (e.g. typical travel).
+- When a tool result has say_to_user lines, include each one in your reply word for word. Never change labor, travel or parts numbers the user gave, and never make up ones they didn't give — leave them out of the tool call and the tool fills in the shop's usual numbers.
+- When a proposal has warnings_to_mention_first (for example "This unit already has a scheduled ... on ..."), state them at the start of your reply, before asking the user to confirm.
+- Labor the user gives is total time on site; say it back as given (e.g. "2 hrs labor"), not as the billed extra half hours.`;
 }
 
 // ---------------- handler ----------------
@@ -613,6 +634,7 @@ Deno.serve(async (req) => {
   try {
     const today = todayNY();
     const shop = await loadShop(sb, today);
+    shop.userText = contents.filter((c: Row) => c.role === "user").map((c: Row) => c.parts[0].text).join("\n");
     const actions: Row[] = [];
     const payload: Row = {
       systemInstruction: { parts: [{ text: systemPrompt(today) }] },
