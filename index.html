@@ -36,6 +36,11 @@
   .auth-card { width: 100%; max-width: 380px; }
   .auth-card h2 { margin: 0 0 6px; font-size: 24px; }
   .auth-card .sub { color: var(--muted); margin-bottom: 24px; }
+  .btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; font-size: 14px; color: #1f1f1f; }
+  .btn-google:hover { background: #f8fafc; }
+  .btn-google svg { width: 18px; height: 18px; }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; margin: 18px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
   /* Layout */
   #app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
@@ -192,6 +197,11 @@
     <div class="auth-card">
       <h2 id="authTitle">Sign in</h2>
       <div class="sub" id="authSub">Welcome back. Let's see what's due.</div>
+      <button type="button" class="btn-google" id="googleSignIn">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="or">or use email</div>
       <form id="authForm">
         <div class="field"><label>Email</label><input type="email" id="authEmail" required autocomplete="email"></div>
         <div class="field"><label>Password</label><input type="password" id="authPassword" required minlength="6" autocomplete="current-password"></div>
@@ -888,6 +898,22 @@ $('#authForm').addEventListener('submit', async e => {
   if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
   if (signUpMode && !data.session) { errEl.textContent = 'Check your email to confirm your account, then sign in.'; errEl.style.color = 'var(--green)'; errEl.classList.remove('hidden'); }
 });
+$('#googleSignIn').addEventListener('click', async () => {
+  const btn = $('#googleSignIn'), errEl = $('#authError');
+  errEl.classList.add('hidden'); errEl.style.color = ''; btn.disabled = true;
+  // Come back to this exact page (works on Netlify, deploy previews and localhost).
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  if (error) { btn.disabled = false; errEl.textContent = error.message; errEl.classList.remove('hidden'); }
+});
+// If Google sign-in fails, Supabase sends the user back with the reason in the URL.
+(function showOAuthError() {
+  const params = new URLSearchParams(window.location.hash.slice(1) + '&' + window.location.search.slice(1));
+  const msg = params.get('error_description');
+  if (!msg) return;
+  const errEl = $('#authError'); errEl.textContent = 'Google sign-in failed: ' + msg.replace(/\+/g, ' '); errEl.classList.remove('hidden');
+  history.replaceState(null, '', window.location.pathname);
+})();
 $('#signOut').addEventListener('click', async () => {
   const { error } = await sb.auth.signOut();
   if (error) { await sb.auth.signOut({ scope: 'local' }); }
@@ -900,6 +926,7 @@ async function showApp(session) {
     $('#authPassword').value = '';
     $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return;
   }
+  if (window.location.href.includes('#')) history.replaceState(null, '', window.location.pathname + window.location.search); // drop OAuth leftovers
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#userEmail').textContent = session.user.email;
   $('#main').innerHTML = '<div class="empty">Loading…</div>';
