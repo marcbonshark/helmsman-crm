@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helmsman | Service CRM for Marine HVAC &amp; Refrigeration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #0b2545; --navy-2: #13315c; --teal: #0e9f9a; --teal-light: #e3f6f5;
+    --bg: #f4f7fb; --card: #ffffff; --text: #1b2a3a; --muted: #64748b; --line: #e2e8f0;
+    --red: #dc2626; --red-bg: #fee2e2; --amber: #b45309; --amber-bg: #fef3c7;
+    --green: #15803d; --green-bg: #dcfce7; --blue-bg: #dbeafe; --blue: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+  .hidden { display: none !important; }
+
+  /* Auth */
+  #auth { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+  .auth-hero { background: linear-gradient(160deg, var(--navy), var(--navy-2) 60%, #1b6f8a); color: #fff; padding: 64px; display: flex; flex-direction: column; justify-content: center; }
+  .auth-hero h1 { font-size: 40px; margin: 16px 0 12px; line-height: 1.15; }
+  .auth-hero p { color: #c9d6e8; font-size: 17px; max-width: 460px; line-height: 1.5; }
+  .auth-hero ul { padding: 0; list-style: none; margin-top: 28px; }
+  .auth-hero li { margin: 10px 0; color: #e6eef8; }
+  .auth-hero li::before { content: "✓"; color: #5eead4; font-weight: 700; margin-right: 10px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--teal); display: grid; place-items: center; font-size: 18px; }
+  .auth-form-wrap { display: grid; place-items: center; padding: 40px; }
+  .auth-card { width: 100%; max-width: 380px; }
+  .auth-card h2 { margin: 0 0 6px; font-size: 24px; }
+  .auth-card .sub { color: var(--muted); margin-bottom: 24px; }
+  .demo-box { margin-top: 20px; padding: 14px; background: var(--teal-light); border-radius: 10px; font-size: 13px; color: #0f5e5b; }
+
+  /* Layout */
+  #app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+  nav { background: var(--navy); color: #fff; padding: 22px 14px; display: flex; flex-direction: column; }
+  nav .logo { padding: 0 8px 26px; }
+  .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; color: #b8c7db; padding: 11px 12px; border-radius: 8px; font-size: 14px; text-align: left; margin-bottom: 3px; }
+  .nav-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav-btn.active { background: var(--teal); color: #fff; font-weight: 600; }
+  .nav-badge { margin-left: auto; background: var(--red); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .nav-footer { margin-top: auto; font-size: 12px; color: #8aa0bd; padding: 8px; }
+  .nav-footer button { margin-top: 8px; background: none; border: 1px solid #36506f; color: #c9d6e8; border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+  main { padding: 28px 36px; overflow-x: hidden; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 12px; flex-wrap: wrap; }
+  .page-head h1 { margin: 0; font-size: 24px; }
+  .page-head .sub { color: var(--muted); margin-top: 4px; }
+
+  /* Components */
+  .btn { border: none; border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: #0b8782; }
+  .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--text); }
+  .btn-ghost:hover { background: #f8fafc; }
+  .btn-sm { padding: 6px 11px; font-size: 13px; }
+  .btn-full { width: 100%; padding: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .kpi .label { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .kpi .value { font-size: 30px; font-weight: 700; margin-top: 6px; }
+  .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .kpi.alert .value { color: var(--red); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card h3 { margin: 0 0 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr.clickable:hover { background: #f8fafc; cursor: pointer; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.red { background: var(--red-bg); color: var(--red); }
+  .pill.amber { background: var(--amber-bg); color: var(--amber); }
+  .pill.green { background: var(--green-bg); color: var(--green); }
+  .pill.blue { background: var(--blue-bg); color: var(--blue); }
+  .pill.gray { background: #f1f5f9; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .empty { text-align: center; color: var(--muted); padding: 28px; }
+  .search { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; width: 280px; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tab { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* Customer detail */
+  .back { background: none; border: none; color: var(--teal); font-weight: 600; padding: 0; margin-bottom: 14px; }
+  .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .info-grid .k { font-size: 12px; color: var(--muted); }
+  .info-grid .v { font-weight: 500; margin-top: 3px; }
+  .boat { margin-top: 18px; }
+  .boat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .boat-head h3 { margin: 0; }
+  .unit { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fbfdff; }
+  .unit-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .unit-title { font-weight: 600; }
+  .history { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .history-item { display: grid; grid-template-columns: 100px 110px 1fr 80px; gap: 10px; padding: 6px 0; font-size: 13px; }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(11,37,69,.45); display: grid; place-items: center; z-index: 50; padding: 20px; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 24px; max-height: 90vh; overflow: auto; }
+  .modal h2 { margin: 0 0 18px; font-size: 19px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--teal); border-color: transparent; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .error { color: var(--red); font-size: 13px; margin: 8px 0; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 500; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+  @media (max-width: 900px) {
+    #auth { grid-template-columns: 1fr; } .auth-hero { padding: 36px; }
+    #app { grid-template-columns: 1fr; } nav { flex-direction: row; flex-wrap: wrap; padding: 10px; } nav .logo { padding: 6px 10px; width: 100%; }
+    .nav-btn { width: auto; } .nav-footer { display: none; }
+    main { padding: 18px; } .kpis { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr 1fr; } .search { width: 100%; }
+    .history-item { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="auth" class="hidden">
+  <div class="auth-hero">
+    <div class="logo"><div class="logo-mark">⚓</div> Helmsman</div>
+    <h1>Never miss a service call again.</h1>
+    <p>The service CRM built for marine HVAC and refrigeration techs. Every customer, every boat, every unit, and exactly when it's due.</p>
+    <ul>
+      <li>Track customers, boats, and every AC and refrigeration unit aboard</li>
+      <li>Full service history per unit, with parts and cost</li>
+      <li>Automatic maintenance reminders so repeat work never slips</li>
+    </ul>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <h2 id="authTitle">Sign in</h2>
+      <div class="sub" id="authSub">Welcome back. Let's see what's due.</div>
+      <form id="authForm">
+        <div class="field"><label>Email</label><input type="email" id="authEmail" required autocomplete="email"></div>
+        <div class="field"><label>Password</label><input type="password" id="authPassword" required minlength="6" autocomplete="current-password"></div>
+        <div class="error hidden" id="authError"></div>
+        <button class="btn btn-primary btn-full" type="submit" id="authSubmit">Sign in</button>
+      </form>
+      <p class="muted small" style="margin-top:16px">
+        <span id="authSwitchText">New to Helmsman?</span>
+        <a href="#" id="authSwitch" style="color:var(--teal);font-weight:600">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+  <nav>
+    <div class="logo"><div class="logo-mark">⚓</div> Helmsman</div>
+    <button class="nav-btn" data-view="dashboard">📊 Dashboard</button>
+    <button class="nav-btn" data-view="reminders">🔔 Reminders <span class="nav-badge hidden" id="dueBadge"></span></button>
+    <button class="nav-btn" data-view="customers">👥 Customers</button>
+    <button class="nav-btn" data-view="service">🔧 Service Log</button>
+    <div class="nav-footer"><div id="userEmail"></div><button id="signOut">Sign out</button></div>
+  </nav>
+  <main id="main"></main>
+</section>
+
+<div id="modalRoot"></div>
+
+<script>
+const SUPABASE_URL = 'https://fpqrnrtxbrfnghpwawbl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qVDUz0twd0UNebU9OgnnBw_ElUjIckR';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const state = { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '' };
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayISO = () => isoDate(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+const fmtDate = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const phoneDigits = (p) => String(p || '').replace(/[^\d+]/g, '');
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+
+function dueStatus(nextDue) {
+  const diff = daysBetween(todayISO(), nextDue);
+  if (diff < 0) return { cls: 'red', label: `Overdue ${-diff}d`, diff };
+  if (diff <= 30) return { cls: 'amber', label: `Due in ${diff}d`, diff };
+  return { cls: 'green', label: `Due ${fmtDate(nextDue)}`, diff };
+}
+
+// ---------- data ----------
+async function loadAll() {
+  const [c, b, u, r] = await Promise.all([
+    sb.from('customers').select('*').order('name'),
+    sb.from('boats').select('*').order('name'),
+    sb.from('units').select('*').order('created_at'),
+    sb.from('service_records').select('*').order('service_date', { ascending: false }),
+  ]);
+  const err = c.error || b.error || u.error || r.error;
+  if (err) { toast('Error loading data: ' + err.message); return; }
+  state.customers = c.data; state.boats = b.data; state.units = u.data; state.records = r.data;
+}
+
+const customerById = (id) => state.customers.find(c => c.id === id);
+const boatById = (id) => state.boats.find(b => b.id === id);
+const unitById = (id) => state.units.find(u => u.id === id);
+
+// Enrich each unit with boat, customer, last service, next due, scheduled job
+function enrichedUnits() {
+  return state.units.map(u => {
+    const boat = boatById(u.boat_id) || {};
+    const customer = customerById(boat.customer_id) || {};
+    const recs = state.records.filter(r => r.unit_id === u.id);
+    const done = recs.filter(r => r.status === 'Completed').map(r => r.service_date).sort();
+    const lastService = done[done.length - 1] || null;
+    const base = lastService || u.install_date || todayISO();
+    const d = new Date(base + 'T12:00:00'); d.setMonth(d.getMonth() + (u.service_interval_months || 12));
+    const nextDue = isoDate(d);
+    const scheduled = recs.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
+    return { ...u, boat, customer, lastService, nextDue, scheduled, status: dueStatus(nextDue) };
+  });
+}
+
+function unitLabel(u) { return `${u.brand || ''} ${u.model || ''}`.trim() || u.unit_type; }
+
+// ---------- render router ----------
+function render() {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+  const units = enrichedUnits();
+  const dueCount = units.filter(u => u.status.diff <= 30 && !u.scheduled).length;
+  const badge = $('#dueBadge'); badge.textContent = dueCount; badge.classList.toggle('hidden', !dueCount);
+  const views = { dashboard: renderDashboard, reminders: renderReminders, customers: state.customerId ? renderCustomerDetail : renderCustomers, service: renderService };
+  $('#main').innerHTML = views[state.view](units);
+}
+
+// ---------- dashboard ----------
+function renderDashboard(units) {
+  const today = todayISO(); const monthPrefix = today.slice(0, 7);
+  const overdue = units.filter(u => u.status.diff < 0);
+  const dueSoon = units.filter(u => u.status.diff >= 0 && u.status.diff <= 30);
+  const revenueMonth = state.records.filter(r => r.status === 'Completed' && r.service_date.startsWith(monthPrefix)).reduce((s, r) => s + Number(r.cost), 0);
+  const yearPrefix = today.slice(0, 4);
+  const revenueYear = state.records.filter(r => r.status === 'Completed' && r.service_date.startsWith(yearPrefix)).reduce((s, r) => s + Number(r.cost), 0);
+  const upcoming = state.records.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date));
+  const recent = state.records.filter(r => r.status === 'Completed').slice(0, 5);
+  const atRisk = [...overdue, ...dueSoon].filter(u => !u.scheduled);
+  const revenueAtRisk = atRisk.length * avgTicket();
+
+  return `
+  <div class="page-head"><div><h1>Good ${greeting()}, captain.</h1><div class="sub">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div></div>
+    <button class="btn btn-primary" onclick="openServiceModal()">+ Log service</button></div>
+  <div class="kpis">
+    <div class="card kpi alert"><div class="label">Units overdue</div><div class="value">${overdue.length}</div><div class="hint">Past their service interval</div></div>
+    <div class="card kpi"><div class="label">Due in next 30 days</div><div class="value" style="color:var(--amber)">${dueSoon.length}</div><div class="hint">Call before a competitor does</div></div>
+    <div class="card kpi"><div class="label">Revenue this month</div><div class="value">${money(revenueMonth)}</div><div class="hint">${money(revenueYear)} year to date</div></div>
+    <div class="card kpi"><div class="label">Repeat revenue at risk</div><div class="value" style="color:var(--teal)">${money(revenueAtRisk)}</div><div class="hint">${atRisk.length} unscheduled units × ${money(avgTicket())} avg ticket</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h3>Needs a call <button class="btn btn-ghost btn-sm" onclick="go('reminders')">View all</button></h3>
+      ${atRisk.length ? `<table>${atRisk.sort((a,b) => a.status.diff - b.status.diff).slice(0, 6).map(u => `
+        <tr class="clickable" onclick="openCustomer('${u.customer.id}')"><td><b>${esc(u.customer.name)}</b><div class="muted small">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)}</div></td>
+        <td style="text-align:right"><span class="pill ${u.status.cls}">${u.status.label}</span></td></tr>`).join('')}</table>`
+        : `<div class="empty">Every unit is current. Nice work.</div>`}
+    </div>
+    <div class="card"><h3>Scheduled jobs</h3>
+      ${upcoming.length ? `<table>${upcoming.map(r => { const u = units.find(x => x.id === r.unit_id) || {}; return `
+        <tr><td><b>${fmtDate(r.service_date)}</b><div class="muted small">${esc(r.service_type)}</div></td>
+        <td>${esc(u.customer?.name)}<div class="muted small">${esc(u.boat?.name)} · ${esc(r.work_done)}</div></td>
+        <td style="text-align:right"><button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button></td></tr>`; }).join('')}</table>`
+        : `<div class="empty">No jobs scheduled. Check reminders to fill the calendar.</div>`}
+      <h3 style="margin-top:22px">Recent work</h3>
+      <table>${recent.map(r => { const u = units.find(x => x.id === r.unit_id) || {}; return `
+        <tr><td class="muted small" style="width:95px">${fmtDate(r.service_date)}</td><td>${esc(u.customer?.name)}<div class="muted small">${esc(r.work_done)}</div></td><td style="text-align:right">${money(r.cost)}</td></tr>`; }).join('')}</table>
+    </div>
+  </div>`;
+}
+
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; }
+function avgTicket() {
+  const done = state.records.filter(r => r.status === 'Completed' && Number(r.cost) > 0);
+  return done.length ? Math.round(done.reduce((s, r) => s + Number(r.cost), 0) / done.length) : 0;
+}
+
+// ---------- reminders ----------
+function renderReminders(units) {
+  const tabs = {
+    overdue: units.filter(u => u.status.diff < 0),
+    soon: units.filter(u => u.status.diff >= 0 && u.status.diff <= 30),
+    quarter: units.filter(u => u.status.diff > 30 && u.status.diff <= 90),
+  };
+  const list = tabs[state.reminderTab].sort((a, b) => a.status.diff - b.status.diff);
+  return `
+  <div class="page-head"><div><h1>Maintenance reminders</h1><div class="sub">Each unit comes due a set number of months (default 12) after its last completed service.</div></div></div>
+  <div class="tabs">
+    <button class="tab ${state.reminderTab==='overdue'?'active':''}" onclick="setReminderTab('overdue')">Overdue (${tabs.overdue.length})</button>
+    <button class="tab ${state.reminderTab==='soon'?'active':''}" onclick="setReminderTab('soon')">Next 30 days (${tabs.soon.length})</button>
+    <button class="tab ${state.reminderTab==='quarter'?'active':''}" onclick="setReminderTab('quarter')">31–90 days (${tabs.quarter.length})</button>
+  </div>
+  <div class="card">
+    ${list.length ? `<table><thead><tr><th>Customer</th><th>Boat / unit</th><th>Last service</th><th>Status</th><th>Reach out</th></tr></thead><tbody>
+    ${list.map(u => `<tr>
+      <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.customer.marina)}${u.customer.slip ? ' · Slip ' + esc(u.customer.slip) : ''}</div></td>
+      <td>${esc(u.boat.name)}<div class="muted small">${esc(unitLabel(u))} · ${esc(u.location || u.unit_type)}</div></td>
+      <td>${fmtDate(u.lastService)}</td>
+      <td><span class="pill ${u.status.cls}">${u.status.label}</span>${u.scheduled ? `<div style="margin-top:5px"><span class="pill blue">Booked ${fmtDate(u.scheduled.service_date)}</span></div>` : ''}</td>
+      <td><div class="row-actions">
+        ${u.customer.phone ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(phoneDigits(u.customer.phone))}">📞 Call</a>
+        <a class="btn btn-ghost btn-sm" href="sms:${esc(phoneDigits(u.customer.phone))}?body=${encodeURIComponent(reminderText(u))}">💬 Text</a>` : ''}
+        ${u.scheduled ? '' : `<button class="btn btn-primary btn-sm" onclick="openScheduleModal('${u.id}')">Book</button>`}
+      </div></td></tr>`).join('')}
+    </tbody></table>` : `<div class="empty">Nothing here. You're all caught up.</div>`}
+  </div>`;
+}
+function reminderText(u) {
+  const first = (u.customer.name || '').split(' ')[0];
+  return `Hi ${first}, it's time for the annual service on the ${u.location || ''} ${u.unit_type} aboard ${u.boat.name}. Want me to get you on the schedule this week?`.replace(/\s+/g, ' ');
+}
+function setReminderTab(t) { state.reminderTab = t; render(); }
+
+// ---------- customers ----------
+function renderCustomers(units) {
+  const q = state.search.toLowerCase();
+  const list = state.customers.filter(c => !q || [c.name, c.marina, c.phone, c.email].join(' ').toLowerCase().includes(q) || state.boats.some(b => b.customer_id === c.id && b.name.toLowerCase().includes(q)));
+  return `
+  <div class="page-head"><div><h1>Customers</h1><div class="sub">${state.customers.length} customers · ${state.boats.length} boats · ${state.units.length} units</div></div>
+    <div class="row-actions"><input class="search" id="search" placeholder="Search name, boat, marina…" value="${esc(state.search)}" oninput="state.search=this.value;rerenderCustomers()">
+    <button class="btn btn-primary" onclick="openCustomerModal()">+ Add customer</button></div></div>
+  <div class="card" id="customerTable">${customerTable(list, units)}</div>`;
+}
+function customerTable(list, units) {
+  if (!list.length) return `<div class="empty">No customers found.</div>`;
+  return `<table><thead><tr><th>Name</th><th>Boats</th><th>Marina</th><th>Phone</th><th>Next due</th></tr></thead><tbody>
+  ${list.map(c => {
+    const boats = state.boats.filter(b => b.customer_id === c.id);
+    const cu = units.filter(u => u.customer.id === c.id).sort((a, b) => a.status.diff - b.status.diff);
+    const next = cu[0];
+    return `<tr class="clickable" onclick="openCustomer('${c.id}')"><td><b>${esc(c.name)}</b><div class="muted small">${esc(c.email)}</div></td>
+    <td>${boats.map(b => esc(b.name)).join(', ') || '<span class="muted">—</span>'}</td><td>${esc(c.marina)}</td><td>${esc(c.phone)}</td>
+    <td>${next ? `<span class="pill ${next.status.cls}">${next.status.label}</span>` : '<span class="pill gray">No units</span>'}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function rerenderCustomers() {
+  const q = state.search.toLowerCase(); const units = enrichedUnits();
+  const list = state.customers.filter(c => !q || [c.name, c.marina, c.phone, c.email].join(' ').toLowerCase().includes(q) || state.boats.some(b => b.customer_id === c.id && b.name.toLowerCase().includes(q)));
+  $('#customerTable').innerHTML = customerTable(list, units);
+}
+function openCustomer(id) { state.view = 'customers'; state.customerId = id; render(); window.scrollTo(0, 0); }
+
+function renderCustomerDetail(units) {
+  const c = customerById(state.customerId);
+  if (!c) { state.customerId = null; return renderCustomers(units); }
+  const boats = state.boats.filter(b => b.customer_id === c.id);
+  const lifetime = state.records.filter(r => r.status === 'Completed' && units.some(u => u.id === r.unit_id && u.customer.id === c.id)).reduce((s, r) => s + Number(r.cost), 0);
+  return `
+  <button class="back" onclick="state.customerId=null;render()">← All customers</button>
+  <div class="page-head"><div><h1>${esc(c.name)}</h1><div class="sub">Lifetime value: <b>${money(lifetime)}</b></div></div>
+    <div class="row-actions">
+      ${c.phone ? `<a class="btn btn-ghost" href="tel:${esc(phoneDigits(c.phone))}">📞 Call</a>` : ''}
+      <button class="btn btn-ghost" onclick="openCustomerModal('${c.id}')">Edit</button>
+      <button class="btn btn-primary" onclick="openBoatModal('${c.id}')">+ Add boat</button></div></div>
+  <div class="card"><div class="info-grid">
+    <div><div class="k">Phone</div><div class="v">${esc(c.phone) || '—'}</div></div>
+    <div><div class="k">Email</div><div class="v">${esc(c.email) || '—'}</div></div>
+    <div><div class="k">Marina</div><div class="v">${esc(c.marina) || '—'}</div></div>
+    <div><div class="k">Slip</div><div class="v">${esc(c.slip) || '—'}</div></div>
+  </div>${c.notes ? `<div style="margin-top:14px" class="muted">📝 ${esc(c.notes)}</div>` : ''}</div>
+  ${boats.length ? boats.map(b => {
+    const bu = units.filter(u => u.boat_id === b.id);
+    return `<div class="card boat"><div class="boat-head"><div><h3>⛵ ${esc(b.name)}</h3><div class="muted small">${esc(b.make_model)}${b.length_ft ? ' · ' + b.length_ft + ' ft' : ''}${b.year ? ' · ' + b.year : ''}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="openUnitModal('${b.id}')">+ Add unit</button></div>
+      ${bu.length ? bu.map(u => {
+        const hist = state.records.filter(r => r.unit_id === u.id);
+        return `<div class="unit"><div class="unit-top"><div>
+          <div class="unit-title">${u.unit_type === 'AC' ? '❄️' : '🧊'} ${esc(u.location || u.unit_type)} — ${esc(unitLabel(u))}</div>
+          <div class="muted small">${u.btu ? u.btu.toLocaleString() + ' BTU · ' : ''}${esc(u.refrigerant)}${u.install_date ? ' · Installed ' + fmtDate(u.install_date) : ''} · Every ${u.service_interval_months} mo</div></div>
+          <div class="row-actions" style="align-items:center"><span class="pill ${u.status.cls}">${u.status.label}</span>
+          <button class="btn btn-primary btn-sm" onclick="openServiceModal('${u.id}')">Log service</button></div></div>
+          <div class="history">${hist.length ? hist.map(r => `<div class="history-item"><span>${fmtDate(r.service_date)}</span>
+            <span><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${esc(r.status === 'Scheduled' ? 'Scheduled' : r.service_type)}</span></span>
+            <span>${esc(r.work_done)}${r.parts ? `<span class="muted"> · Parts: ${esc(r.parts)}</span>` : ''}</span><span style="text-align:right">${r.status === 'Scheduled' ? `<button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button>` : money(r.cost)}</span></div>`).join('')
+            : '<div class="muted small">No service history yet.</div>'}</div></div>`;
+      }).join('') : '<div class="muted">No units yet. Add the AC or refrigeration units aboard.</div>'}
+    </div>`;
+  }).join('') : `<div class="card boat empty">No boats yet. <a href="#" onclick="openBoatModal('${c.id}');return false" style="color:var(--teal)">Add the first boat</a>.</div>`}`;
+}
+
+// ---------- service log ----------
+function renderService(units) {
+  let list = state.records;
+  if (state.serviceTab !== 'all') list = list.filter(r => r.status === state.serviceTab);
+  const total = list.filter(r => r.status === 'Completed').reduce((s, r) => s + Number(r.cost), 0);
+  return `
+  <div class="page-head"><div><h1>Service log</h1><div class="sub">${list.length} records · ${money(total)} completed work</div></div>
+    <button class="btn btn-primary" onclick="openServiceModal()">+ Log service</button></div>
+  <div class="tabs">${['all','Scheduled','Completed'].map(t => `<button class="tab ${state.serviceTab===t?'active':''}" onclick="state.serviceTab='${t}';render()">${t === 'all' ? 'All' : t}</button>`).join('')}</div>
+  <div class="card">${list.length ? `<table><thead><tr><th>Date</th><th>Customer / boat</th><th>Unit</th><th>Work</th><th>Tech</th><th>Cost</th><th></th></tr></thead><tbody>
+  ${list.map(r => { const u = units.find(x => x.id === r.unit_id) || { customer: {}, boat: {} }; return `<tr>
+    <td>${fmtDate(r.service_date)}<div style="margin-top:4px"><span class="pill ${r.status === 'Scheduled' ? 'blue' : 'gray'}">${esc(r.status === 'Scheduled' ? 'Scheduled' : r.service_type)}</span></div></td>
+    <td><a href="#" onclick="openCustomer('${u.customer.id}');return false" style="color:var(--text);font-weight:600">${esc(u.customer.name)}</a><div class="muted small">${esc(u.boat.name)}</div></td>
+    <td>${esc(u.location || u.unit_type)}<div class="muted small">${esc(unitLabel(u))}</div></td>
+    <td>${esc(r.work_done)}${r.parts ? `<div class="muted small">Parts: ${esc(r.parts)}</div>` : ''}</td>
+    <td>${esc(r.tech)}</td><td>${money(r.cost)}</td>
+    <td>${r.status === 'Scheduled' ? `<button class="btn btn-ghost btn-sm" onclick="completeJob('${r.id}')">Complete</button>` : ''}</td></tr>`; }).join('')}
+  </tbody></table>` : '<div class="empty">No records.</div>'}</div>`;
+}
+
+// ---------- modals ----------
+function modal(title, fieldsHtml, onSubmit, submitLabel = 'Save') {
+  $('#modalRoot').innerHTML = `<div class="modal-bg" id="mbg"><div class="modal"><h2>${title}</h2>
+    <form id="mform">${fieldsHtml}<div class="error hidden" id="merr"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" type="submit" id="msubmit">${submitLabel}</button></div></form></div></div>`;
+  $('#mbg').addEventListener('click', e => { if (e.target.id === 'mbg') closeModal(); });
+  $('#mform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    for (const k in data) if (data[k] === '') data[k] = null;
+    $('#msubmit').disabled = true;
+    const err = await onSubmit(data);
+    if (err) { $('#merr').textContent = err.message || err; $('#merr').classList.remove('hidden'); $('#msubmit').disabled = false; return; }
+    closeModal(); await loadAll(); render();
+  });
+  const first = $('#mform input, #mform select'); if (first) first.focus();
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+const f = (label, name, type = 'text', value = '', extra = '') => `<div class="field"><label>${label}</label><input type="${type}" name="${name}" value="${esc(value)}" ${extra}></div>`;
+
+function openCustomerModal(id) {
+  const c = id ? customerById(id) : {};
+  modal(id ? 'Edit customer' : 'New customer', `
+    ${f('Name *', 'name', 'text', c.name, 'required')}
+    <div class="form-row">${f('Phone', 'phone', 'tel', c.phone)}${f('Email', 'email', 'email', c.email)}</div>
+    <div class="form-row">${f('Marina', 'marina', 'text', c.marina)}${f('Slip', 'slip', 'text', c.slip)}</div>
+    <div class="field"><label>Notes</label><textarea name="notes">${esc(c.notes)}</textarea></div>`,
+    async (d) => {
+      const res = id ? await sb.from('customers').update(d).eq('id', id) : await sb.from('customers').insert(d).select().single();
+      if (res.error) return res.error;
+      toast(id ? 'Customer updated' : 'Customer added');
+      if (!id) { state.view = 'customers'; state.customerId = res.data.id; }
+    });
+}
+
+function openBoatModal(customerId) {
+  modal('Add boat', `
+    ${f('Boat name *', 'name', 'text', '', 'required')}
+    ${f('Make / model', 'make_model', 'text', '', 'placeholder="e.g. Viking 52 Convertible"')}
+    <div class="form-row">${f('Length (ft)', 'length_ft', 'number', '', 'min="1"')}${f('Year', 'year', 'number', '', 'min="1950" max="2030"')}</div>`,
+    async (d) => { const { error } = await sb.from('boats').insert({ ...d, customer_id: customerId }); if (!error) toast('Boat added'); return error; });
+}
+
+function openUnitModal(boatId) {
+  modal('Add unit', `
+    <div class="form-row"><div class="field"><label>Type *</label><select name="unit_type"><option>AC</option><option>Refrigeration</option><option>Ice maker</option><option>Chiller</option></select></div>
+    ${f('Location aboard', 'location', 'text', '', 'placeholder="e.g. Salon, Master stateroom"')}</div>
+    <div class="form-row">${f('Brand', 'brand', 'text', '', 'placeholder="Dometic, Marine Air…"')}${f('Model', 'model')}</div>
+    <div class="form-row">${f('BTU', 'btu', 'number', '', 'min="0"')}
+      <div class="field"><label>Refrigerant</label><select name="refrigerant"><option>R-410A</option><option>R-134a</option><option>R-404A</option><option>R-22</option><option>R-454B</option></select></div></div>
+    <div class="form-row">${f('Install date', 'install_date', 'date')}${f('Service every (months) *', 'service_interval_months', 'number', '12', 'min="1" max="60" required')}</div>`,
+    async (d) => { const { error } = await sb.from('units').insert({ ...d, boat_id: boatId }); if (!error) toast('Unit added'); return error; });
+}
+
+function unitOptions(selectedId) {
+  return enrichedUnits().sort((a, b) => (a.customer.name || '').localeCompare(b.customer.name || ''))
+    .map(u => `<option value="${u.id}" ${u.id === selectedId ? 'selected' : ''}>${esc(u.customer.name)} — ${esc(u.boat.name)} — ${esc(u.location || u.unit_type)}</option>`).join('');
+}
+
+function openServiceModal(unitId) {
+  if (!state.units.length) { toast('Add a customer, boat, and unit first'); return; }
+  modal('Log service', `
+    <div class="field"><label>Unit *</label><select name="unit_id" required>${unitOptions(unitId)}</select></div>
+    <div class="form-row">${f('Date *', 'service_date', 'date', todayISO(), 'required')}
+      <div class="field"><label>Type</label><select name="service_type"><option>Maintenance</option><option>Repair</option><option>Install</option><option>Inspection</option></select></div></div>
+    <div class="form-row"><div class="field"><label>Status</label><select name="status"><option>Completed</option><option>Scheduled</option></select></div>${f('Tech', 'tech', 'text', 'Marc')}</div>
+    <div class="field"><label>Work done *</label><textarea name="work_done" required placeholder="e.g. Cleaned strainer, flushed condenser, checked charge"></textarea></div>
+    <div class="form-row">${f('Parts used', 'parts')}${f('Cost ($)', 'cost', 'number', '0', 'min="0" step="0.01"')}</div>`,
+    async (d) => { d.cost = d.cost || 0; const { error } = await sb.from('service_records').insert(d); if (!error) toast(d.status === 'Scheduled' ? 'Job scheduled' : 'Service logged'); return error; });
+}
+
+function openScheduleModal(unitId) {
+  const u = enrichedUnits().find(x => x.id === unitId);
+  modal(`Book service — ${esc(u.customer.name)}`, `
+    <p class="muted" style="margin-top:-8px">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)} · ${esc(unitLabel(u))}</p>
+    <div class="form-row">${f('Date *', 'service_date', 'date', addDays(todayISO(), 3), 'required')}${f('Tech', 'tech', 'text', 'Marc')}</div>
+    <div class="field"><label>Job</label><textarea name="work_done">Annual maintenance service</textarea></div>`,
+    async (d) => { const { error } = await sb.from('service_records').insert({ ...d, unit_id: unitId, service_type: 'Maintenance', status: 'Scheduled', cost: 0 }); if (!error) toast('Job booked'); return error; }, 'Book job');
+}
+
+function completeJob(recordId) {
+  const r = state.records.find(x => x.id === recordId);
+  modal('Complete job', `
+    ${f('Completed on *', 'service_date', 'date', todayISO(), 'required')}
+    <div class="field"><label>Work done *</label><textarea name="work_done" required>${esc(r.work_done)}</textarea></div>
+    <div class="form-row">${f('Parts used', 'parts', 'text', r.parts)}${f('Cost ($) *', 'cost', 'number', r.cost || '', 'min="0" step="0.01" required')}</div>`,
+    async (d) => { const { error } = await sb.from('service_records').update({ ...d, status: 'Completed' }).eq('id', recordId); if (!error) toast('Job completed — next due date updated'); return error; }, 'Mark complete');
+}
+
+// ---------- nav ----------
+function go(view) { state.view = view; state.customerId = null; render(); window.scrollTo(0, 0); }
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ---------- auth ----------
+let signUpMode = false;
+$('#authSwitch').addEventListener('click', e => {
+  e.preventDefault(); signUpMode = !signUpMode;
+  $('#authTitle').textContent = signUpMode ? 'Create your account' : 'Sign in';
+  $('#authSub').textContent = signUpMode ? 'Set up your shop in under a minute.' : "Welcome back. Let's see what's due.";
+  $('#authSubmit').textContent = signUpMode ? 'Create account' : 'Sign in';
+  $('#authSwitchText').textContent = signUpMode ? 'Already have an account?' : 'New to Helmsman?';
+  $('#authSwitch').textContent = signUpMode ? 'Sign in' : 'Create an account';
+  $('#authError').classList.add('hidden');
+});
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
+  const errEl = $('#authError'); errEl.classList.add('hidden'); $('#authSubmit').disabled = true;
+  const { data, error } = signUpMode ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  $('#authSubmit').disabled = false;
+  if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+  if (signUpMode && !data.session) { errEl.textContent = 'Check your email to confirm your account, then sign in.'; errEl.style.color = 'var(--green)'; errEl.classList.remove('hidden'); }
+});
+$('#signOut').addEventListener('click', () => sb.auth.signOut());
+
+async function showApp(session) {
+  if (!session) { $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
+  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#userEmail').textContent = session.user.email;
+  $('#main').innerHTML = '<div class="empty">Loading…</div>';
+  await loadAll(); render();
+}
+let currentUser = null;
+sb.auth.onAuthStateChange((_evt, session) => {
+  const uid = session?.user?.id || null;
+  if (uid === currentUser) return;
+  currentUser = uid; showApp(session);
+});
+sb.auth.getSession().then(({ data }) => { if (!data.session) showApp(null); });
+</script>
+</body>
+</html>
