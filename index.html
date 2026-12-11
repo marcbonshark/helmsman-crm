@@ -184,6 +184,53 @@
   .inv-lines tr.grand td { font-size: 16px; font-weight: 700; border-top: 2px solid var(--navy); }
   .inv-foot { margin-top: 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
+  /* Helmsman AI panel */
+  .btn-ai { margin-left: auto; align-self: center; background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; border-radius: 999px; padding: 8px 16px; box-shadow: 0 2px 10px rgba(14,159,154,.25); }
+  .btn-ai:hover { filter: brightness(1.08); }
+  .ai-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(11,37,69,.16); z-index: 45; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; }
+  .ai-panel.open { transform: none; }
+  .ai-scrim { display: none; }
+  #app { transition: margin-right .22s ease; }
+  @media (min-width: 1101px) { body.ai-open #app { margin-right: 420px; } }
+  .ai-head { background: var(--navy); color: #fff; padding: 16px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .ai-head b { font-size: 16px; } .ai-sub { color: #b9c8dc; font-size: 12px; margin-top: 3px; }
+  .ai-new { font-size: 17px; }
+  .ai-x { background: rgba(255,255,255,.12); color: #fff; border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 20px; line-height: 1; flex: none; }
+  .ai-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-msg { max-width: 92%; padding: 10px 13px; border-radius: 12px; line-height: 1.45; font-size: 14px; word-wrap: break-word; }
+  .ai-msg.user { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+  .ai-msg.model { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .ai-msg.error { align-self: flex-start; background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+  .ai-msg ul { margin: 6px 0; padding-left: 18px; } .ai-msg li { margin: 2px 0; } .ai-msg p { margin: 0 0 6px; } .ai-msg p:last-child { margin: 0; }
+  .ai-welcome { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .ai-welcome h3 { color: var(--navy); margin: 4px 0 6px; font-size: 17px; }
+  .ai-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .ai-chip { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; color: var(--navy); font-size: 13px; font-weight: 500; }
+  .ai-chip:hover { border-color: var(--teal); background: var(--teal-light); }
+  .ai-typing { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; gap: 5px; }
+  .ai-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: aiDot 1.1s infinite ease-in-out; }
+  .ai-typing span:nth-child(2) { animation-delay: .15s; } .ai-typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes aiDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .ai-card { align-self: stretch; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .ai-card h4 { margin: 0 0 8px; color: var(--navy); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ai-card .kv { display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; }
+  .ai-card .kv .k { color: var(--muted); font-size: 12px; padding-top: 1px; }
+  .ai-card .money { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .ai-card .money .tot { font-weight: 700; color: var(--navy); border-top: 1px solid var(--line); padding-top: 4px; }
+  .ai-card .note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .ai-card .warn { margin: 8px 0 0; font-size: 12px; padding: 7px 10px; }
+  .ai-card .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+  .ai-card .draft { white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; margin-top: 6px; line-height: 1.45; }
+  .ai-card.done { border-left-color: var(--green); } .ai-card.cancelled { border-left-color: var(--line); opacity: .7; }
+  .ai-input { border-top: 1px solid var(--line); background: #fff; padding: 12px; display: flex; gap: 8px; align-items: flex-end; }
+  .ai-input textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; max-height: 120px; line-height: 1.4; }
+  .ai-input textarea:focus { outline: 2px solid var(--teal-light); border-color: var(--teal); }
+  .ai-foot { font-size: 11px; color: var(--muted); text-align: center; padding: 0 12px 10px; background: #fff; }
+  @media (max-width: 640px) {
+    .ai-panel { width: 100vw; border-left: none; }
+    .btn-ai { margin-left: 0; width: 100%; }
+  }
+  @media (max-width: 1100px) and (min-width: 641px) { .ai-scrim.open { display: block; position: fixed; inset: 0; background: rgba(11,37,69,.3); z-index: 44; } }
   @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 900px) {
     #auth { grid-template-columns: 1fr; } .auth-hero { padding: 36px; }
@@ -256,12 +303,21 @@
     <div class="nav-footer"><div id="userEmail"></div><button id="signOut">Sign out</button></div>
   </nav>
   <div class="content">
-    <header class="topbar"><span class="biz">Nautical Comfort Consultants</span> <span>— Service Dashboard</span> <span class="powered">· Powered by Helmsman</span></header>
+    <header class="topbar"><span class="biz">Nautical Comfort Consultants</span> <span>— Service Dashboard</span> <span class="powered">· Powered by Helmsman</span> <button class="btn btn-ai" id="aiOpen" type="button" aria-controls="aiPanel">✨ Ask Helmsman AI</button></header>
     <main id="main"></main>
   </div>
 </section>
 
 <div id="modalRoot"></div>
+<aside id="aiPanel" class="ai-panel" role="dialog" aria-label="Helmsman AI assistant" aria-hidden="true">
+  <div class="ai-head"><div><b>✨ Helmsman AI</b><div class="ai-sub">Answers from your shop's data. Nothing is booked or sent without your OK.</div></div>
+    <div style="display:flex;gap:6px"><button class="ai-x ai-new" type="button" id="aiNew" title="New chat" aria-label="New chat">↺</button><button class="ai-x" type="button" id="aiClose" aria-label="Close assistant">×</button></div></div>
+  <div class="ai-body" id="aiBody" aria-live="polite"></div>
+  <form class="ai-input" id="aiForm"><textarea id="aiText" rows="1" maxlength="2000" placeholder="Ask about customers, the schedule, prices…" aria-label="Message Helmsman AI"></textarea>
+    <button class="btn btn-primary" id="aiSend" type="submit">Send</button></form>
+  <div class="ai-foot" id="aiFoot">Powered by Google Gemini · can make mistakes, so check before you confirm</div>
+</aside>
+<div id="aiScrim" class="ai-scrim"></div>
 
 <script>
 const SUPABASE_URL = 'https://fpqrnrtxbrfnghpwawbl.supabase.co';
@@ -1072,6 +1128,168 @@ function go(view) { state.view = view; state.customerId = null; render(); window
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+// ---------- Helmsman AI (Supabase Edge Function "assistant" → Google Gemini) ----------
+// The function only reads data and returns proposals; this panel saves a booking/log only when the user presses Confirm.
+const AI_PROMPTS = ["Who's overdue for a tune-up?", "Who hasn't booked spring commissioning?", 'Estimate a tune-up in Cape May with 2 hrs labor and $60 parts',
+  'How many hours did Marc work this week?', 'Book a tune-up for Bella Vita next Tuesday'];
+const ai = { open: false, busy: false, msgs: [], model: null };
+
+function toggleAI(open = !ai.open) {
+  ai.open = open;
+  $('#aiPanel').classList.toggle('open', open); $('#aiPanel').setAttribute('aria-hidden', String(!open));
+  $('#aiScrim').classList.toggle('open', open); document.body.classList.toggle('ai-open', open);
+  if (open) { renderAI(); setTimeout(() => $('#aiText').focus(), 230); }
+}
+function resetAI() { ai.msgs = []; ai.busy = false; toggleAI(false); renderAI(); }
+
+// Minimal, safe formatting for model text: escape, then **bold** and "- " bullet lists.
+function aiFormat(text) {
+  const out = []; let list = [];
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const flush = () => { if (list.length) { out.push(`<ul>${list.map(l => `<li>${inline(l)}</li>`).join('')}</ul>`); list = []; } };
+  for (const raw of String(text).split('\n')) {
+    const m = raw.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)$/);
+    if (m) { list.push(m[1]); continue; }
+    flush(); if (raw.trim()) out.push(`<p>${inline(raw)}</p>`);
+  }
+  flush(); return out.join('');
+}
+
+function aiMoneyRows(e) {
+  return `<div class="money">
+    <span>Service call (incl. first 0.5 hr)</span><span>${money2(e.service_call)}</span>
+    <span>Extra labor · ${hrs(e.extra_labor_hours)}</span><span>${money2(e.labor_charge)}</span>
+    <span>${e.travel_hours_billed ? `Travel · ${hrs(e.travel_hours_billed)}` : 'Travel (Local, no charge)'}</span><span>${money2(e.travel_charge)}</span>
+    <span>Parts</span><span>${money2(e.parts)}</span>
+    <span>Subtotal</span><span>${money2(e.subtotal)}</span>
+    <span>NJ tax 6.625%</span><span>${money2(e.tax)}</span>
+    <span class="tot">Total</span><span class="tot">${money2(e.total)}</span></div>`;
+}
+function aiCard(a, mi, ai_) {
+  const notes = (a.assumptions || []).map(x => `<div class="note">ℹ️ ${esc(x)}</div>`).join('');
+  const warns = (a.warnings || []).map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join('');
+  if (a.type === 'estimate') return `<div class="ai-card"><h4>Estimate · ${esc(a.service_type)} <span class="pill gray">${esc(a.service_area)}</span></h4>
+    ${a.boat ? `<div>${esc(a.customer)} · ${esc(a.boat)}</div>` : a.marina ? `<div class="muted small">${esc(a.marina)}</div>` : ''}
+    <div class="muted small">${hrs(a.labor_hours)} labor${a.travel_hours ? ` · ${hrs(a.travel_hours)} travel` : ''} · ${money2(a.parts_cost)} parts</div>
+    ${aiMoneyRows(a)}${notes}</div>`;
+  if (a.type === 'draft') {
+    const isText = a.channel === 'text';
+    const href = isText ? `sms:${phoneDigits(a.to)}?body=${encodeURIComponent(a.body)}` : `mailto:${a.to}?subject=${encodeURIComponent(a.subject || '')}&body=${encodeURIComponent(a.body)}`;
+    return `<div class="ai-card"><h4>${isText ? '💬 Text draft' : '✉️ Email draft'} <span class="pill gray">Not sent</span></h4>
+      <div class="kv"><span class="k">To</span><span>${esc(a.customer)} · ${esc(a.to)}</span>${a.subject ? `<span class="k">Subject</span><span>${esc(a.subject)}</span>` : ''}</div>
+      <div class="draft">${esc(a.body)}</div>
+      <div class="acts"><button class="btn btn-ghost btn-sm" type="button" onclick="aiCopy(${mi}, ${ai_})">Copy</button>
+        <a class="btn btn-primary btn-sm" href="${esc(href)}">${isText ? 'Open in Messages' : 'Open in email'}</a></div></div>`;
+  }
+  if (a.type === 'booking' || a.type === 'service_log') {
+    const d = a.display, book = a.type === 'booking';
+    const st = a.state || 'pending';
+    const head = st === 'done' ? (book ? '✅ Booked' : '✅ Logged') : st === 'cancelled' ? 'Cancelled' : book ? 'Confirm booking' : (a.completes_record_id ? 'Confirm: complete scheduled job' : 'Confirm service log');
+    const acts = st === 'done'
+      ? `<div class="acts">${book ? `<button class="btn btn-primary btn-sm" type="button" onclick="aiShowOnSchedule('${d.date}')">View on Schedule</button>` : `<button class="btn btn-primary btn-sm" type="button" onclick="openInvoice('${esc(a.savedId)}')">Open invoice</button>`}</div>`
+      : st === 'cancelled' ? '' : `<div class="acts"><button class="btn btn-ghost btn-sm" type="button" onclick="aiCancel(${mi}, ${ai_})" ${st === 'saving' ? 'disabled' : ''}>Cancel</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="aiConfirm(${mi}, ${ai_})" ${st === 'saving' ? 'disabled' : ''}>${st === 'saving' ? 'Saving…' : 'Confirm'}</button></div>`;
+    return `<div class="ai-card ${st}"><h4>${head} <span class="pill ${book ? 'blue' : 'green'}">${book ? 'Scheduled' : 'Completed'}</span></h4>
+      <div class="kv">
+        <span class="k">Customer</span><span><b>${esc(d.customer)}</b>${d.phone ? ` · ${esc(d.phone)}` : ''}</span>
+        <span class="k">Boat</span><span>${esc(d.boat)} · ${esc(d.marina)}${d.slip ? ' · Slip ' + esc(d.slip) : ''} <span class="muted">(${esc(d.service_area)})</span></span>
+        <span class="k">Unit</span><span>${esc(d.unit)}</span>
+        <span class="k">${book ? 'When' : 'Date'}</span><span>${esc(d.date_label)}${d.time ? ' · ' + esc(d.time) : ''}</span>
+        <span class="k">Service</span><span>${esc(d.service_type)} · ${esc(d.tech)}</span>
+      </div>
+      ${aiMoneyRows(d.estimate)}${warns}${notes}${a.errorMsg ? `<div class="warn">${esc(a.errorMsg)}</div>` : ''}${acts}</div>`;
+  }
+  return '';
+}
+
+function renderAI() {
+  const body = $('#aiBody'); if (!body) return;
+  const parts = [];
+  if (!ai.msgs.length) {
+    parts.push(`<div class="ai-welcome"><h3>Ask Helmsman AI</h3>Ask about who's due, the schedule, hours, or prices. It can draft texts and prepare bookings. You confirm before anything is saved.
+      <div class="ai-chips">${AI_PROMPTS.map((p, i) => `<button class="ai-chip" type="button" onclick="aiAsk(AI_PROMPTS[${i}])">${esc(p)}</button>`).join('')}</div></div>`);
+  }
+  ai.msgs.forEach((m, mi) => {
+    if (m.role === 'user') parts.push(`<div class="ai-msg user">${esc(m.text)}</div>`);
+    else if (m.error) parts.push(`<div class="ai-msg error">${esc(m.error)}</div>`);
+    else {
+      if (m.text) parts.push(`<div class="ai-msg model">${aiFormat(m.text)}</div>`);
+      (m.actions || []).forEach((a, i) => parts.push(aiCard(a, mi, i)));
+    }
+  });
+  if (ai.busy) parts.push('<div class="ai-typing" aria-label="Helmsman AI is typing"><span></span><span></span><span></span></div>');
+  body.innerHTML = parts.join('');
+  body.scrollTop = body.scrollHeight;
+  $('#aiSend').disabled = ai.busy;
+  $('#aiFoot').textContent = `Powered by Google Gemini${ai.model ? ' (' + ai.model + ')' : ''} · can make mistakes, so check before you confirm`;
+}
+
+async function aiAsk(text) {
+  text = String(text || '').trim();
+  if (!text || ai.busy) return;
+  ai.msgs.push({ role: 'user', text }); ai.busy = true; renderAI();
+  // Send the plain-text conversation (no cards / errors); the server re-reads the shop's data each time.
+  const history = ai.msgs.filter(m => !m.error && m.text).map(m => ({ role: m.role, text: m.text })).slice(-16);
+  let reply;
+  try {
+    const { data, error } = await sb.functions.invoke('assistant', { body: { messages: history } });
+    if (error) {
+      let msg = '';
+      try { msg = (await error.context?.json?.())?.error || ''; } catch (_) { /* not JSON */ }
+      const status = error.context?.status;
+      reply = { role: 'model', error: msg || (status === 401 ? 'Please sign in again to use the assistant.' : status === 429 ? 'Assistant is busy — try again in a minute.' : "The assistant isn't reachable right now. Everything else in Helmsman still works.") };
+    } else if (!data || data.error) {
+      reply = { role: 'model', error: data?.error || 'The assistant returned an empty answer. Try again.' };
+    } else {
+      ai.model = data.model || ai.model;
+      reply = { role: 'model', text: data.reply || '', actions: (data.actions || []).map(a => ({ ...a, state: 'pending' })) };
+    }
+  } catch (ex) {
+    reply = { role: 'model', error: "The assistant isn't reachable right now. Everything else in Helmsman still works." };
+  }
+  ai.msgs.push(reply); ai.busy = false; renderAI();
+}
+
+function aiCopy(mi, i) {
+  const a = ai.msgs[mi]?.actions?.[i]; if (!a) return;
+  const text = a.subject ? `Subject: ${a.subject}\n\n${a.body}` : a.body;
+  (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast('Draft copied'), () => toast('Copy failed — select the text instead'));
+}
+function aiCancel(mi, i) { const a = ai.msgs[mi]?.actions?.[i]; if (!a || a.state !== 'pending') return; a.state = 'cancelled'; renderAI(); }
+async function aiConfirm(mi, i) {
+  const a = ai.msgs[mi]?.actions?.[i];
+  if (!a || a.state !== 'pending') return;
+  if (!unitById(a.record.unit_id)) { a.errorMsg = 'That unit no longer exists. Ask again.'; renderAI(); return; }
+  a.state = 'saving'; a.errorMsg = ''; renderAI();
+  // Re-price in the browser with the app's own pricing so the saved record always matches the invoice math.
+  const row = applyPricing({ ...a.record });
+  let res;
+  if (a.type === 'service_log' && a.completes_record_id) {
+    delete row.unit_id;
+    res = await sb.from('service_records').update(row).eq('id', a.completes_record_id).eq('status', 'Scheduled').select();
+    if (!res.error && !res.data?.length) res = { error: { message: 'That scheduled job was already changed. Refresh and try again.' } };
+  } else {
+    res = await sb.from('service_records').insert(row).select();
+  }
+  if (res.error) { a.state = 'pending'; a.errorMsg = 'Not saved: ' + res.error.message; renderAI(); return; }
+  a.state = 'done'; a.savedId = res.data[0].id;
+  await loadAll(); render(); renderAI();
+  toast(a.type === 'booking' ? `Booked ${a.display.service_type} for ${a.display.boat}` : 'Service logged');
+}
+function aiShowOnSchedule(date) {
+  state.weekStart = mondayOf(date); state.scheduleTab = 'week'; state.expandedTech = null;
+  toggleAI(false); // show the whole week; the chat is kept for when they reopen it
+  go('schedule');
+}
+$('#aiOpen').addEventListener('click', () => toggleAI());
+$('#aiClose').addEventListener('click', () => toggleAI(false));
+$('#aiNew').addEventListener('click', () => { if (ai.busy) return; ai.msgs = []; renderAI(); $('#aiText').focus(); });
+$('#aiScrim').addEventListener('click', () => toggleAI(false));
+$('#aiForm').addEventListener('submit', e => { e.preventDefault(); const t = $('#aiText'); const v = t.value; t.value = ''; t.style.height = ''; aiAsk(v); });
+$('#aiText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#aiForm').requestSubmit(); } });
+$('#aiText').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ai.open && !$('#modalRoot').innerHTML.trim()) toggleAI(false); }, true); // capture: runs before the modal's Escape handler
+
 // ---------- auth ----------
 let signUpMode = false;
 $('#authSwitch').addEventListener('click', e => {
@@ -1117,7 +1335,7 @@ $('#signOut').addEventListener('click', async () => {
 
 async function showApp(session) {
   if (!session) {
-    closeModal();
+    closeModal(); resetAI();
     Object.assign(state, { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '', weekStart: null, scheduleTab: 'week', expandedTech: null });
     $('#authPassword').value = '';
     $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return;
