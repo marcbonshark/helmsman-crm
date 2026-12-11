@@ -53,6 +53,8 @@
 
   /* Components */
   .btn { border: none; border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
+  a.btn { display: inline-block; text-decoration: none; }
+  .btn:disabled { opacity: .6; cursor: default; }
   .btn-primary { background: var(--teal); color: #fff; }
   .btn-primary:hover { background: #0b8782; }
   .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--text); }
@@ -186,6 +188,12 @@ const pad = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayISO = () => isoDate(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); };
+const addMonths = (iso, n) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(y, m - 1 + n, 1, 12);
+  const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  t.setDate(Math.min(d, last)); return isoDate(t);
+};
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 const fmtDate = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
 const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -229,8 +237,7 @@ function enrichedUnits() {
     const done = recs.filter(r => r.status === 'Completed').map(r => r.service_date).sort();
     const lastService = done[done.length - 1] || null;
     const base = lastService || u.install_date || todayISO();
-    const d = new Date(base + 'T12:00:00'); d.setMonth(d.getMonth() + (u.service_interval_months || 12));
-    const nextDue = isoDate(d);
+    const nextDue = addMonths(base, Number(u.service_interval_months) || 12);
     const scheduled = recs.filter(r => r.status === 'Scheduled').sort((a, b) => a.service_date.localeCompare(b.service_date))[0] || null;
     return { ...u, boat, customer, lastService, nextDue, scheduled, status: dueStatus(nextDue) };
   });
@@ -328,14 +335,14 @@ function renderReminders(units) {
 }
 function reminderText(u) {
   const first = (u.customer.name || '').split(' ')[0];
-  return `Hi ${first}, it's time for the annual service on the ${u.location || ''} ${u.unit_type} aboard ${u.boat.name}. Want me to get you on the schedule this week?`.replace(/\s+/g, ' ');
+  const when = u.status.diff < 0 ? 'is overdue for service' : `is due for service ${fmtDate(u.nextDue)}`;
+  return `Hi ${first}, the ${u.location || ''} ${u.unit_type} aboard ${u.boat.name} ${when}. Want me to get you on the schedule?`.replace(/\s+/g, ' ');
 }
 function setReminderTab(t) { state.reminderTab = t; render(); }
 
 // ---------- customers ----------
 function renderCustomers(units) {
-  const q = state.search.toLowerCase();
-  const list = state.customers.filter(c => !q || [c.name, c.marina, c.phone, c.email].join(' ').toLowerCase().includes(q) || state.boats.some(b => b.customer_id === c.id && b.name.toLowerCase().includes(q)));
+  const list = filterCustomers();
   return `
   <div class="page-head"><div><h1>Customers</h1><div class="sub">${state.customers.length} customers · ${state.boats.length} boats · ${state.units.length} units</div></div>
     <div class="row-actions"><input class="search" id="search" placeholder="Search name, boat, marina…" value="${esc(state.search)}" oninput="state.search=this.value;rerenderCustomers()">
@@ -354,9 +361,16 @@ function customerTable(list, units) {
     <td>${next ? `<span class="pill ${next.status.cls}">${next.status.label}</span>` : '<span class="pill gray">No units</span>'}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
+function filterCustomers() {
+  const q = state.search.trim().toLowerCase(); if (!q) return state.customers;
+  const qd = q.replace(/\D/g, '');
+  return state.customers.filter(c =>
+    [c.name, c.marina, c.slip, c.phone, c.email].join(' ').toLowerCase().includes(q) ||
+    (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').includes(qd)) ||
+    state.boats.some(b => b.customer_id === c.id && [b.name, b.make_model].join(' ').toLowerCase().includes(q)));
+}
 function rerenderCustomers() {
-  const q = state.search.toLowerCase(); const units = enrichedUnits();
-  const list = state.customers.filter(c => !q || [c.name, c.marina, c.phone, c.email].join(' ').toLowerCase().includes(q) || state.boats.some(b => b.customer_id === c.id && b.name.toLowerCase().includes(q)));
+  const units = enrichedUnits(); const list = filterCustomers();
   $('#customerTable').innerHTML = customerTable(list, units);
 }
 function openCustomer(id) { state.view = 'customers'; state.customerId = id; render(); window.scrollTo(0, 0); }
@@ -427,11 +441,17 @@ function modal(title, fieldsHtml, onSubmit, submitLabel = 'Save') {
   $('#mbg').addEventListener('click', e => { if (e.target.id === 'mbg') closeModal(); });
   $('#mform').addEventListener('submit', async e => {
     e.preventDefault();
+    if ($('#msubmit').disabled) return;
     const data = Object.fromEntries(new FormData(e.target).entries());
-    for (const k in data) if (data[k] === '') data[k] = null;
+    for (const k in data) {
+      if (typeof data[k] === 'string') data[k] = data[k].trim();
+      if (data[k] === '') data[k] = null;
+      else if (e.target.elements[k]?.type === 'number') data[k] = Number(data[k]);
+    }
     $('#msubmit').disabled = true;
-    const err = await onSubmit(data);
-    if (err) { $('#merr').textContent = err.message || err; $('#merr').classList.remove('hidden'); $('#msubmit').disabled = false; return; }
+    let err;
+    try { err = await onSubmit(data); } catch (ex) { err = ex; }
+    if (err) { $('#merr').textContent = err.message || String(err); $('#merr').classList.remove('hidden'); $('#msubmit').disabled = false; return; }
     closeModal(); await loadAll(); render();
   });
   const first = $('#mform input, #mform select'); if (first) first.focus();
@@ -458,7 +478,7 @@ function openBoatModal(customerId) {
   modal('Add boat', `
     ${f('Boat name *', 'name', 'text', '', 'required')}
     ${f('Make / model', 'make_model', 'text', '', 'placeholder="e.g. Viking 52 Convertible"')}
-    <div class="form-row">${f('Length (ft)', 'length_ft', 'number', '', 'min="1"')}${f('Year', 'year', 'number', '', 'min="1950" max="2030"')}</div>`,
+    <div class="form-row">${f('Length (ft)', 'length_ft', 'number', '', 'min="1" step="1"')}${f('Year', 'year', 'number', '', `min="1950" max="${new Date().getFullYear() + 2}" step="1"`)}</div>`,
     async (d) => { const { error } = await sb.from('boats').insert({ ...d, customer_id: customerId }); if (!error) toast('Boat added'); return error; });
 }
 
@@ -467,9 +487,9 @@ function openUnitModal(boatId) {
     <div class="form-row"><div class="field"><label>Type *</label><select name="unit_type"><option>AC</option><option>Refrigeration</option><option>Ice maker</option><option>Chiller</option></select></div>
     ${f('Location aboard', 'location', 'text', '', 'placeholder="e.g. Salon, Master stateroom"')}</div>
     <div class="form-row">${f('Brand', 'brand', 'text', '', 'placeholder="Dometic, Marine Air…"')}${f('Model', 'model')}</div>
-    <div class="form-row">${f('BTU', 'btu', 'number', '', 'min="0"')}
+    <div class="form-row">${f('BTU', 'btu', 'number', '', 'min="0" step="1"')}
       <div class="field"><label>Refrigerant</label><select name="refrigerant"><option>R-410A</option><option>R-134a</option><option>R-404A</option><option>R-22</option><option>R-454B</option></select></div></div>
-    <div class="form-row">${f('Install date', 'install_date', 'date')}${f('Service every (months) *', 'service_interval_months', 'number', '12', 'min="1" max="60" required')}</div>`,
+    <div class="form-row">${f('Install date', 'install_date', 'date')}${f('Service every (months) *', 'service_interval_months', 'number', '12', 'min="1" max="60" step="1" required')}</div>`,
     async (d) => { const { error } = await sb.from('units').insert({ ...d, boat_id: boatId }); if (!error) toast('Unit added'); return error; });
 }
 
@@ -487,11 +507,12 @@ function openServiceModal(unitId) {
     <div class="form-row"><div class="field"><label>Status</label><select name="status"><option>Completed</option><option>Scheduled</option></select></div>${f('Tech', 'tech', 'text', 'Marc')}</div>
     <div class="field"><label>Work done *</label><textarea name="work_done" required placeholder="e.g. Cleaned strainer, flushed condenser, checked charge"></textarea></div>
     <div class="form-row">${f('Parts used', 'parts')}${f('Cost ($)', 'cost', 'number', '0', 'min="0" step="0.01"')}</div>`,
-    async (d) => { d.cost = d.cost || 0; const { error } = await sb.from('service_records').insert(d); if (!error) toast(d.status === 'Scheduled' ? 'Job scheduled' : 'Service logged'); return error; });
+    async (d) => { d.cost = d.cost ?? 0; const { error } = await sb.from('service_records').insert(d); if (!error) toast(d.status === 'Scheduled' ? 'Job scheduled' : 'Service logged'); return error; });
 }
 
 function openScheduleModal(unitId) {
   const u = enrichedUnits().find(x => x.id === unitId);
+  if (!u) { toast('Unit not found'); return; }
   modal(`Book service — ${esc(u.customer.name)}`, `
     <p class="muted" style="margin-top:-8px">${esc(u.boat.name)} · ${esc(u.location || u.unit_type)} · ${esc(unitLabel(u))}</p>
     <div class="form-row">${f('Date *', 'service_date', 'date', addDays(todayISO(), 3), 'required')}${f('Tech', 'tech', 'text', 'Marc')}</div>
@@ -501,11 +522,19 @@ function openScheduleModal(unitId) {
 
 function completeJob(recordId) {
   const r = state.records.find(x => x.id === recordId);
+  if (!r) { toast('That job no longer exists'); return; }
   modal('Complete job', `
     ${f('Completed on *', 'service_date', 'date', todayISO(), 'required')}
     <div class="field"><label>Work done *</label><textarea name="work_done" required>${esc(r.work_done)}</textarea></div>
-    <div class="form-row">${f('Parts used', 'parts', 'text', r.parts)}${f('Cost ($) *', 'cost', 'number', r.cost || '', 'min="0" step="0.01" required')}</div>`,
-    async (d) => { const { error } = await sb.from('service_records').update({ ...d, status: 'Completed' }).eq('id', recordId); if (!error) toast('Job completed — next due date updated'); return error; }, 'Mark complete');
+    <div class="form-row">${f('Parts used', 'parts', 'text', r.parts)}${f('Cost ($) *', 'cost', 'number', Number(r.cost) ? r.cost : '', 'min="0" step="0.01" required')}</div>`,
+    async (d) => {
+      const { data: rows, error } = await sb.from('service_records').update({ ...d, cost: d.cost ?? 0, status: 'Completed' }).eq('id', recordId).select();
+      if (error) return error;
+      if (!rows || !rows.length) return 'Could not update this job (it may have been removed). Refresh and try again.';
+      const u = enrichedUnits().find(x => x.id === r.unit_id);
+      const next = u ? addMonths(d.service_date, Number(u.service_interval_months) || 12) : null;
+      toast(next ? `Job completed — next due ${fmtDate(next)}` : 'Job completed');
+    }, 'Mark complete');
 }
 
 // ---------- nav ----------
@@ -523,20 +552,31 @@ $('#authSwitch').addEventListener('click', e => {
   $('#authSwitchText').textContent = signUpMode ? 'Already have an account?' : 'New to Helmsman?';
   $('#authSwitch').textContent = signUpMode ? 'Sign in' : 'Create an account';
   $('#authError').classList.add('hidden');
+  $('#authPassword').setAttribute('autocomplete', signUpMode ? 'new-password' : 'current-password');
 });
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
-  const errEl = $('#authError'); errEl.classList.add('hidden'); $('#authSubmit').disabled = true;
-  const { data, error } = signUpMode ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  const errEl = $('#authError'); errEl.classList.add('hidden'); errEl.style.color = ''; $('#authSubmit').disabled = true;
+  let data, error;
+  try { ({ data, error } = signUpMode ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password })); }
+  catch (ex) { error = ex; }
   $('#authSubmit').disabled = false;
   if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
   if (signUpMode && !data.session) { errEl.textContent = 'Check your email to confirm your account, then sign in.'; errEl.style.color = 'var(--green)'; errEl.classList.remove('hidden'); }
 });
-$('#signOut').addEventListener('click', () => sb.auth.signOut());
+$('#signOut').addEventListener('click', async () => {
+  const { error } = await sb.auth.signOut();
+  if (error) { await sb.auth.signOut({ scope: 'local' }); }
+});
 
 async function showApp(session) {
-  if (!session) { $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
+  if (!session) {
+    closeModal();
+    Object.assign(state, { view: 'dashboard', customers: [], boats: [], units: [], records: [], customerId: null, reminderTab: 'overdue', serviceTab: 'all', search: '' });
+    $('#authPassword').value = '';
+    $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return;
+  }
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#userEmail').textContent = session.user.email;
   $('#main').innerHTML = '<div class="empty">Loading…</div>';
@@ -546,7 +586,7 @@ let currentUser = null;
 sb.auth.onAuthStateChange((_evt, session) => {
   const uid = session?.user?.id || null;
   if (uid === currentUser) return;
-  currentUser = uid; showApp(session);
+  currentUser = uid; setTimeout(() => showApp(session), 0);
 });
 sb.auth.getSession().then(({ data }) => { if (!data.session) showApp(null); });
 </script>
