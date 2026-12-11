@@ -892,7 +892,7 @@ $('#authForm').addEventListener('submit', async e => {
   const email = $('#authEmail').value.trim(), password = $('#authPassword').value;
   const errEl = $('#authError'); errEl.classList.add('hidden'); errEl.style.color = ''; $('#authSubmit').disabled = true;
   let data, error;
-  try { ({ data, error } = signUpMode ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password })); }
+  try { ({ data, error } = signUpMode ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } }) : await sb.auth.signInWithPassword({ email, password })); }
   catch (ex) { error = ex; }
   $('#authSubmit').disabled = false;
   if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
