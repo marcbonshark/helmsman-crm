@@ -39,6 +39,10 @@
   .btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; font-size: 14px; color: #1f1f1f; }
   .btn-google:hover { background: #f8fafc; }
   .btn-google svg { width: 18px; height: 18px; }
+  .btn-demo { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: var(--teal); color: #fff; border: 0; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .btn-demo:hover { filter: brightness(1.08); }
+  .btn-demo:disabled { opacity: .7; cursor: wait; }
+  .demo-note { text-align: center; margin: 6px 0 14px; }
   .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; margin: 18px 0; }
   .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
@@ -272,6 +276,8 @@
     <div class="auth-card">
       <h2 id="authTitle">Sign in</h2>
       <div class="sub" id="authSub">Welcome back. Let's see what's due.</div>
+      <button type="button" class="btn-demo" id="demoSignIn">⚓ Try the live demo</button>
+      <div class="muted small demo-note">One click, no sign-up. Sample data only.</div>
       <button type="button" class="btn-google" id="googleSignIn">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         <span>Continue with Google</span>
@@ -1324,6 +1330,18 @@ $('#authForm').addEventListener('submit', async e => {
   if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
   if (signUpMode && !data.session) { errEl.textContent = 'Check your email to confirm your account, then sign in.'; errEl.style.color = 'var(--green)'; errEl.classList.remove('hidden'); }
 });
+// Public demo account (throwaway, fictional data only). Its password is meant to be public.
+const DEMO_ACCOUNT = { email: 'demo@helmsman.app', password: '__DEMO_PW__' };
+// Until the demo account's password is filled in, hide the demo button rather than show one that fails.
+if (DEMO_ACCOUNT.password.startsWith('__')) { $('#demoSignIn').classList.add('hidden'); document.querySelector('.demo-note').classList.add('hidden'); }
+$('#demoSignIn').addEventListener('click', async () => {
+  const btn = $('#demoSignIn'), errEl = $('#authError');
+  errEl.classList.add('hidden'); errEl.style.color = ''; btn.disabled = true; btn.textContent = 'Opening the demo…';
+  let error;
+  try { ({ error } = await sb.auth.signInWithPassword(DEMO_ACCOUNT)); } catch (ex) { error = ex; }
+  btn.disabled = false; btn.textContent = '⚓ Try the live demo';
+  if (error) { errEl.textContent = 'Demo sign-in failed: ' + error.message; errEl.classList.remove('hidden'); }
+});
 $('#googleSignIn').addEventListener('click', async () => {
   const btn = $('#googleSignIn'), errEl = $('#authError');
   errEl.classList.add('hidden'); errEl.style.color = ''; btn.disabled = true;
@@ -1340,7 +1358,10 @@ $('#googleSignIn').addEventListener('click', async () => {
   history.replaceState(null, '', window.location.pathname);
 })();
 $('#signOut').addEventListener('click', async () => {
-  const { error } = await sb.auth.signOut();
+  // Many visitors share the demo account, so only end this browser's session for it.
+  const { data: { session } } = await sb.auth.getSession();
+  const isDemo = session?.user?.email === DEMO_ACCOUNT.email;
+  const { error } = await sb.auth.signOut(isDemo ? { scope: 'local' } : undefined);
   if (error) { await sb.auth.signOut({ scope: 'local' }); }
 });
 
