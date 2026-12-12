@@ -1331,7 +1331,7 @@ $('#authForm').addEventListener('submit', async e => {
   if (signUpMode && !data.session) { errEl.textContent = 'Check your email to confirm your account, then sign in.'; errEl.style.color = 'var(--green)'; errEl.classList.remove('hidden'); }
 });
 // Public demo account (throwaway, fictional data only). Its password is meant to be public.
-const DEMO_ACCOUNT = { email: 'demo@helmsman.app', password: '__DEMO_PW__' };
+const DEMO_ACCOUNT = { email: 'demo@helmsman.app', password: 'demo-1MBkfA3EhaWUMY-Q' };
 // Until the demo account's password is filled in, hide the demo button rather than show one that fails.
 if (DEMO_ACCOUNT.password.startsWith('__')) { $('#demoSignIn').classList.add('hidden'); document.querySelector('.demo-note').classList.add('hidden'); }
 $('#demoSignIn').addEventListener('click', async () => {
